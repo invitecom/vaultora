@@ -1,0 +1,845 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<title>Vaultora AI</title>
+<style>
+:root{--bg1:#7fd8cf;--bg2:#e6f7f3;--ink:#0f3d3a;--mut:#6b8f8b;--pri:#0e8f84;--pri2:#14b8a6;--acc:#ff7a59;--acc2:#ffb347;--card:#ffffffd9;--chip:#d9f3ee;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:inherit;margin:0;padding:0}
+html,body{min-height:100%}
+body{font-family:"Baloo 2","Trebuchet MS",system-ui,sans-serif;background:linear-gradient(180deg,var(--bg1) 0,var(--bg2) 55%,#f6fffd 100%);color:var(--ink);background-attachment:fixed}
+.app{max-width:480px;margin:0 auto;padding:14px 16px 140px}
+header{display:flex;align-items:center;gap:10px}
+.av{width:52px;height:52px;border-radius:50%;background:conic-gradient(var(--pri),var(--acc),var(--pri2),var(--pri));border:3px solid #fff;flex:none;display:grid;place-items:center;color:#fff;font-weight:800;font-size:20px}
+.who{flex:1;min-width:0}.who b{display:block;font-size:19px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.who span{font-size:13px;color:var(--pri)}
+.pill{border:0;border-radius:999px;padding:10px 16px;font:700 15px inherit;font-family:inherit;color:#fff;background:linear-gradient(135deg,var(--pri2),var(--pri));box-shadow:0 4px 10px #0e8f8455;cursor:pointer}
+.pill.alt{background:linear-gradient(135deg,var(--acc),#e8553a);box-shadow:0 4px 10px #e8553a55}
+.live{margin:14px 0 6px;font-weight:700;display:flex;align-items:center;gap:8px;color:#fff}
+.live i{width:9px;height:9px;border-radius:50%;background:#fff}
+.ticker{background:var(--card);border-radius:20px;padding:13px 16px;font-size:15px;display:flex;gap:10px;align-items:center;margin-bottom:14px}
+.card{background:var(--card);border-radius:28px;padding:20px;box-shadow:0 8px 24px #0e8f8422;position:relative;overflow:hidden}
+.card::after{content:"";position:absolute;right:-40px;top:-40px;width:170px;height:170px;border-radius:50%;background:#14b8a622}
+.lbl{color:var(--mut);font-size:15px}
+.big{font-size:42px;font-weight:800;color:var(--pri);line-height:1.1;margin:2px 0 12px;letter-spacing:-.5px}
+.claim{display:inline-block;border:0;padding:12px 26px;border-radius:999px;font:700 17px inherit;font-family:inherit;color:#fff;background:linear-gradient(135deg,var(--acc),#e8553a);box-shadow:0 5px 12px #e8553a55;cursor:pointer}
+.daily{margin-top:14px;color:var(--ink)}.daily b{color:var(--pri)}
+.note{color:var(--mut);font-size:14px;max-width:210px;margin-top:2px}
+.coins{position:absolute;right:16px;top:44px;width:130px;height:120px}
+.coin{position:absolute;border-radius:50%;display:grid;place-items:center;font-weight:800;color:#fff;box-shadow:inset 0 -5px 0 #0004,0 4px 8px #0003}
+.c1{width:68px;height:68px;left:4px;top:6px;background:radial-gradient(circle at 35% 30%,#5eead4,#0e8f84);font-size:30px}
+.c2{width:68px;height:68px;left:58px;top:0;background:radial-gradient(circle at 35% 30%,#5eead4,#0b7a70);font-size:30px}
+.c3{width:64px;height:64px;left:0;top:52px;background:radial-gradient(circle at 35% 30%,#ffe08a,#f59e0b);font-size:30px}
+.c4{width:64px;height:64px;left:54px;top:58px;background:radial-gradient(circle at 35% 30%,#ffe08a,#f59e0b);font-size:30px}
+.bal{display:flex;justify-content:space-around;margin-top:18px;padding-top:16px;border-top:1px solid #0e8f8422;position:relative;z-index:1}
+.bal div{display:flex;align-items:center;gap:10px}
+.ico{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:800}
+.ico.ta{background:linear-gradient(135deg,var(--acc),#c2410c)}.ico.us{background:linear-gradient(135deg,var(--pri2),var(--pri))}
+.bal small{display:block;color:var(--mut);font-size:13px}.bal b{font-size:24px}
+.row{display:flex;gap:12px;margin:14px 0}
+.act{flex:1;background:var(--card);border-radius:24px;padding:14px;display:flex;align-items:center;gap:10px;border:0;font-family:inherit;color:var(--ink);text-align:left;cursor:pointer;box-shadow:0 6px 16px #0e8f8418}
+.act .pot{width:44px;height:44px;border-radius:14px;background:linear-gradient(135deg,var(--chip),#b8ebe2);display:grid;place-items:center;font-size:22px}
+.act b{display:block;font-size:19px}.act span{font-size:13px;color:var(--mut)}
+.stage{display:flex;align-items:center;gap:14px;background:var(--card);border-radius:28px;padding:18px}
+.stage .mid{flex:1;display:grid;grid-template-columns:1fr auto auto;gap:6px 14px;align-items:center}
+.stage .lbl{font-size:17px}.nx{color:var(--pri);font-weight:800;font-size:19px}
+.stage b{font-size:19px;text-align:center}.pct{color:var(--pri);font-weight:800;font-size:19px}
+.arrow{grid-column:2;text-align:center;color:var(--mut);font-size:13px;line-height:1}
+.welfare{margin-top:14px;background:var(--card);border-radius:28px;padding:16px}
+.tag{display:inline-block;background:var(--chip);color:var(--pri);font-weight:700;padding:6px 14px;border-radius:14px;font-size:15px}
+nav{position:fixed;left:0;right:0;bottom:0;max-width:480px;margin:0 auto;display:flex;gap:12px;align-items:center;padding:24px 14px calc(12px + env(safe-area-inset-bottom,0px));background:linear-gradient(0deg,#e6f7f3 65%,#e6f7f300)}
+.homeb{width:76px;height:76px;border-radius:50%;border:0;background:#fff;display:grid;place-items:center;flex:none;box-shadow:0 6px 16px #0e8f8422;cursor:pointer}
+.pillnav{flex:1;height:76px;background:#fff;border-radius:40px;display:flex;justify-content:space-around;align-items:center;padding:0 4px;box-shadow:0 6px 16px #0e8f8422}
+.nb{background:none;border:0;font-family:inherit;font-size:15px;color:#a9b3b2;display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer;padding:6px 4px}
+.nb svg,.homeb svg{width:30px;height:30px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.homeb{color:#b5bdbc}
+.nb.on{color:var(--pri);font-weight:800}
+.homeb.on{color:var(--pri)}
+.toast{position:fixed;left:50%;bottom:120px;transform:translateX(-50%) translateY(20px);background:var(--ink);color:#fff;padding:10px 18px;border-radius:999px;opacity:0;transition:.25s;pointer-events:none;font-size:15px}
+.toast.on{opacity:1;transform:translateX(-50%)}
+.view{display:none}.view.on{display:block}
+.ttl{display:flex;align-items:center;gap:14px;font-size:26px;font-weight:700;margin:8px 0 16px}
+.back{border:0;background:none;font-size:32px;color:var(--ink);cursor:pointer;font-family:inherit;line-height:1}
+.li{background:var(--card);border-radius:22px;padding:12px 14px;display:flex;align-items:center;gap:14px;margin-bottom:10px;border:0;width:100%;font-family:inherit;color:var(--ink);text-align:left;font-size:19px;font-weight:600}
+.li .ic{width:48px;height:48px;border-radius:16px;background:var(--chip);display:grid;place-items:center;font-size:22px;flex:none}
+.li .t{flex:1}.li small{display:block;font-weight:400;color:var(--mut);font-size:14px}
+.li .v{color:#16a34a;font-weight:800;font-size:18px}.li .ch{color:var(--mut);font-size:22px}
+.stat{background:linear-gradient(135deg,var(--pri),var(--pri2));border-radius:30px;padding:20px;color:#fff;margin-bottom:14px}
+.stat .tp{display:flex;justify-content:space-between;align-items:center;font-size:18px}.stat .tp b{font-size:38px}
+.lv{display:flex;gap:10px;margin:14px 0}.lv div{flex:1;background:#ffffff30;border-radius:18px;padding:10px;text-align:center;font-size:15px}.lv b{display:block;font-size:26px}
+.pbox{background:var(--card);border-radius:26px;padding:16px;margin-bottom:14px}
+.inp{width:100%;background:#eef7f5;border:1px solid #0e8f8433;border-radius:16px;padding:14px;font:inherit;font-size:17px;color:var(--ink);margin:8px 0}
+.btn2{border:0;border-radius:18px;padding:14px;font-family:inherit;font-weight:700;font-size:18px;cursor:pointer;flex:1;color:#fff}
+.tg{background:#0088cc}.cp{background:#e6efed;color:var(--ink)}.sv{background:linear-gradient(135deg,var(--pri2),var(--pri));flex:none;padding:14px 26px}
+.tog{width:52px;height:30px;border-radius:999px;background:#c9d6d4;position:relative;border:0;cursor:pointer;flex:none}
+.tog::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:.2s}
+.tog.on{background:var(--pri)}.tog.on::after{left:25px}
+details{background:var(--card);border-radius:20px;padding:14px 16px;margin-bottom:10px;font-size:18px;font-weight:600}
+details p{font-weight:400;color:var(--mut);font-size:16px;margin-top:8px}
+.fx{display:flex;gap:10px}
+body{zoom:.7;background:#eef6f5}
+.app{max-width:600px;padding:0}
+nav{max-width:600px}
+.band{background:linear-gradient(160deg,#0b6f67,#14b8a6 60%,#6ee7d3);padding:14px 16px 50px}
+.bar{display:flex;align-items:center;justify-content:space-between}
+.bar h1{font-size:27px;font-weight:600;letter-spacing:1px;color:#fff}
+.glass{background:#06433f88;border:0;color:#fff;border-radius:999px;font-family:inherit;font-weight:600;font-size:18px;padding:10px 16px;cursor:pointer}
+.hello{display:flex;align-items:center;gap:12px;margin:16px 0 14px;color:#fff}
+.hello small{display:block;font-size:16px;color:#ffffffdd}.hello b{font-size:26px;line-height:1.1}
+.chips{display:flex;gap:8px}
+.chip{border:0;border-radius:999px;background:#ffffff33;color:#fff;font-family:inherit;font-weight:600;font-size:16px;padding:9px 12px;display:flex;align-items:center;gap:8px;cursor:pointer;white-space:nowrap}
+.chip.mid{flex:1;justify-content:center;background:#06433f77;font-size:19px}
+.dot{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-size:16px;font-weight:800;flex:none;color:#fff}
+.d1{background:linear-gradient(135deg,var(--acc),#e8553a)}.d2{background:#26a17b}.d3{background:var(--pri)}
+.sheet2{background:#eef6f5;border-radius:36px 36px 0 0;margin-top:-34px;position:relative;padding:18px 14px 150px}
+.homeb{width:96px;height:96px}.pillnav{height:96px}
+.ttl{font-size:22px}
+.modal{position:fixed;inset:0;background:#0008;display:none;align-items:flex-end;justify-content:center;z-index:50}.modal.on{display:flex}
+.mbox{background:#fff;border-radius:30px 30px 0 0;padding:20px 20px 40px;width:100%;max-width:600px;color:var(--ink)}
+.mbox b{font-size:24px}.toast{z-index:60}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:12px}
+.gbox{aspect-ratio:1;border:0;border-radius:22px;background:linear-gradient(135deg,var(--acc2),var(--acc));font-size:46px;cursor:pointer;font-family:inherit}
+.gbox.open{background:var(--chip);font-size:22px;font-weight:800;color:var(--pri)}
+.gcard{background:linear-gradient(160deg,#0e8f84,#0b6f67);border-radius:30px;padding:20px;color:#fff;margin-top:14px;position:relative;overflow:hidden}
+.gcard .tag{background:#ffffff30;color:#fff;font-size:14px}.gcard h2{font-size:26px;margin:10px 0 4px}.gcard p{font-size:17px;opacity:.9}
+.gcard .bd{position:absolute;right:18px;top:14px;font-size:60px}
+.gobtn{margin-top:14px;border:0;background:linear-gradient(135deg,var(--acc2),var(--acc));color:#3a1a00;font-family:inherit;font-weight:800;font-size:20px;border-radius:999px;padding:12px 24px;width:100%;display:flex;justify-content:space-between;cursor:pointer}
+.claim{letter-spacing:.5px}
+:root{--bg1:#dbeafe;--bg2:#eef3fb;--ink:#0f172a;--mut:#64748b;--pri:#2563eb;--pri2:#3b82f6;--acc:#f59e0b;--acc2:#fbbf24;--card:#ffffff;--chip:#e0eaff}
+body{background:#eef3fb}
+.band{background:linear-gradient(160deg,#0b1f4d,#1d4ed8 65%,#3b82f6)}
+.glass{background:#0b1f4d99}.chip.mid{background:#0b1f4d88}
+.sheet2{background:#eef3fb}
+nav{background:linear-gradient(0deg,#eef3fb 65%,#eef3fb00)}
+.card,.act,.pbox,.li,.stage{box-shadow:0 6px 18px #1e3a8a14}
+.card::after{background:#3b82f622}
+.claim{background:linear-gradient(135deg,#fbbf24,#f59e0b);color:#3b2a00;box-shadow:0 5px 12px #f59e0b55}
+.ico.ta{background:linear-gradient(135deg,#fbbf24,#d97706)}
+.c1{background:radial-gradient(circle at 35% 30%,#93c5fd,#1d4ed8)}.c2{background:radial-gradient(circle at 35% 30%,#60a5fa,#1e40af)}
+.gcard{background:linear-gradient(160deg,#1e40af,#0b1f4d)}
+.stat{background:linear-gradient(135deg,#1e3a8a,#2563eb)}
+.act .pot svg{width:24px;height:24px;fill:none;stroke:var(--pri);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.tsum{background:linear-gradient(135deg,#1e3a8a,#2563eb);color:#fff;border-radius:26px;padding:18px;margin-bottom:14px}
+.tsum small{display:block;opacity:.85;font-size:15px}.tsum b{font-size:24px}
+.bar2{height:8px;border-radius:99px;background:#ffffff40;margin-top:12px;overflow:hidden}
+.bar2 i{display:block;height:100%;width:0;background:#fbbf24;border-radius:99px;transition:.3s}
+.task{background:#fff;border-radius:24px;padding:16px;display:flex;align-items:center;gap:14px;box-shadow:0 6px 18px #1e3a8a14}
+.tic{width:54px;height:54px;border-radius:18px;background:linear-gradient(135deg,#dbeafe,#bfdbfe);display:grid;place-items:center;color:#2563eb;flex:none}
+.tic svg{width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.tb{flex:1}.tb b{font-size:19px}.tb p{font-size:14px;color:var(--mut);margin:2px 0 6px}
+.rw{display:inline-block;background:#fef3c7;color:#92400e;font-weight:700;font-size:13px;padding:3px 10px;border-radius:99px}
+:root{--bg1:#04100d;--bg2:#050807;--ink:#e8fff7;--mut:#8aa89e;--pri:#10d9a0;--pri2:#34f0b8;--acc:#10d9a0;--acc2:#6ff5cf;--card:#0d1714;--chip:#10332a;color-scheme:dark}
+html{background:#050807}
+body{background:radial-gradient(120% 50% at 50% 0,#0c3027 0,#050807 62%) fixed;color:var(--ink)}
+.band{background:linear-gradient(180deg,#0a2a22 0,#050807 100%)}
+.bar h1{color:#e8fff7;text-shadow:0 0 14px #10d9a066}
+.glass{background:#0d1714;border:1px solid #10d9a044;color:var(--ink)}
+.chip,.chip.mid{background:#0d1714;border:1px solid #10d9a033;color:#e8fff7}
+.hello{color:#e8fff7}.av{border-color:#10d9a077}
+.sheet2{background:#050807}
+.card,.act,.pbox,.li,.stage,.task{background:#0d1714;border:1px solid #10d9a022;box-shadow:0 8px 24px #00000066;color:var(--ink)}
+.card::after{background:#10d9a01c}
+.big{color:var(--pri);text-shadow:0 0 18px #10d9a055}
+.claim{background:linear-gradient(135deg,#6ff5cf,#10d9a0 55%,#0a9f78);color:#032017;box-shadow:0 6px 20px #10d9a066}
+.act .pot{background:linear-gradient(135deg,#10332a,#0b221c)}
+.ico.ta{background:linear-gradient(135deg,#f1f5f9,#94a3b8);color:#0b1210}
+.c1{background:radial-gradient(circle at 35% 30%,#6ff5cf,#0a9f78)}.c2{background:radial-gradient(circle at 35% 30%,#34f0b8,#087a5c)}
+.c3,.c4{background:radial-gradient(circle at 35% 30%,#ffffff,#94a3b8);color:#334155}
+.tag{background:var(--chip);color:var(--pri)}
+.gcard{background:linear-gradient(160deg,#0f3d31,#06120f);border:1px solid #10d9a044}
+.gobtn,.gbox{background:linear-gradient(135deg,#6ff5cf,#10d9a0);color:#032017}
+.gbox.open{background:#10332a;color:#6ff5cf}
+.stat,.tsum{background:linear-gradient(135deg,#0f4a3b,#087a5c)}
+.bar2 i{background:#6ff5cf}
+.inp{background:#08110e;border:1px solid #10d9a033;color:var(--ink)}
+.btn2.cp{background:#13221d;color:var(--ink)}
+.sv{color:#032017;background:linear-gradient(135deg,#6ff5cf,#10d9a0)}
+.tic{background:linear-gradient(135deg,#10332a,#0b221c);color:#6ff5cf}
+.rw{background:#10332a;color:#6ff5cf}
+.li .ic{background:#10332a}.li .v{color:#34f0b8}
+.tog{background:#26332f}
+details{background:#0d1714;border:1px solid #10d9a022;color:var(--ink)}
+.mbox{background:#0d1714;border:1px solid #10d9a033}.modal{background:#000000c0}
+nav{background:linear-gradient(0deg,#050807 65%,#05080700)}
+.homeb,.pillnav{background:#0d1714;border:1px solid #10d9a033;box-shadow:0 6px 20px #000a}
+.nb,.homeb{color:#6b857b}.nb.on,.homeb.on{color:#34f0b8}
+.toast{background:#e8fff7;color:#05110d}
+.gate{position:fixed;inset:0;background:#050807;z-index:55;display:none;align-items:center;justify-content:center;padding:20px}.gate.on{display:flex}
+.gbx{width:100%;max-width:520px}.gbx h2{font-size:30px;margin:14px 0 4px}
+.glogo{width:72px;height:72px;border-radius:22px;background:linear-gradient(135deg,#6ff5cf,#10d9a0);color:#032017;font-size:38px;font-weight:800;display:grid;place-items:center;box-shadow:0 0 30px #10d9a055}
+.gbx .li{margin-top:12px}.gbx .li svg{width:26px;height:26px;fill:none;stroke:#6ff5cf;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.gate.ld .li,.gate.ld #gc{display:none}
+.gate{background:radial-gradient(90% 55% at 50% 30%,#0c3027,#050807 70%)}
+.gate .h-b{display:none}.gate.ld .h-a{display:none}.gate.ld .h-b{display:inline}
+.gate.ld .gbx{text-align:center}.gate.ld .glogo{margin:0 auto;animation:pulse 1.4s ease-in-out infinite}
+.vbar{display:none;height:6px;border-radius:99px;background:#10332a;overflow:hidden;margin:20px auto 0;max-width:260px}
+.gate.ld .vbar{display:block}
+.vbar i{display:block;width:40%;height:100%;border-radius:99px;background:linear-gradient(90deg,#10d9a0,#6ff5cf);animation:slide 1.1s ease-in-out infinite}
+@keyframes slide{0%{margin-left:-40%}100%{margin-left:100%}}
+@keyframes pulse{0%,100%{box-shadow:0 0 22px #10d9a044}50%{box-shadow:0 0 48px #10d9a0aa}}
+html.light{--ink:#0b2b24;--mut:#5b7d74;--pri:#0fa37f;--pri2:#2dd4b0;--chip:#d8f5ec;--card:#ffffff;color-scheme:light}
+html.light,html.light body{background:#f1faf7}
+html.light body{background:radial-gradient(120% 50% at 50% 0,#c9f3e4 0,#f1faf7 62%) fixed;color:var(--ink)}
+html.light .band{background:linear-gradient(180deg,#bff1de 0,#f1faf7 100%)}
+html.light .hello{color:#0b2b24}html.light .hello small{color:#3d6b60}
+html.light .chip,html.light .chip.mid{background:#fff;border-color:#bfe9dc;color:#0b2b24}
+html.light .sheet2{background:#f1faf7}
+html.light .card,html.light .act,html.light .pbox,html.light .li,html.light .task,html.light details{background:#fff;border:1px solid #cdeee3;box-shadow:0 8px 22px #0fa37f1a;color:var(--ink)}
+html.light .card::after{background:#2dd4b01f}
+html.light .big{color:#0fa37f;text-shadow:none}
+html.light .act .pot,html.light .li .ic,html.light .tic{background:#d8f5ec}
+html.light .tic{color:#0fa37f}html.light .li .v{color:#0a8a6a}
+html.light .gcard{background:linear-gradient(160deg,#17b890,#0b8a6c);border:0;color:#fff}
+html.light .stat,html.light .tsum{background:linear-gradient(135deg,#17b890,#0b8a6c)}
+html.light .inp{background:#f1faf7;border-color:#bfe9dc;color:#0b2b24}
+html.light .btn2.cp{background:#e3f4ee;color:#0b2b24}
+html.light .mbox{background:#fff;border-color:#cdeee3;color:#0b2b24}html.light .modal{background:#0b2b2480}
+html.light nav{background:linear-gradient(0deg,#f1faf7 65%,#f1faf700)}
+html.light .homeb,html.light .pillnav{background:#fff;border-color:#cdeee3;box-shadow:0 6px 20px #0fa37f22}
+html.light .nb,html.light .homeb{color:#7a9a91}html.light .nb.on,html.light .homeb.on{color:#0fa37f}
+html.light .gate{background:radial-gradient(90% 55% at 50% 30%,#c9f3e4,#f1faf7 70%)}
+html.light .vbar{background:#d8f5ec}html.light .tog{background:#c5d8d2}html.light .tog.on{background:#0fa37f}
+html.light .toast{background:#0b2b24;color:#fff}
+html.light .rw,html.light .tag{background:#d8f5ec;color:#0a8a6a}html.light .gcard .tag{background:#ffffff33;color:#fff}
+html.light .lbl{color:#5b7d74}html.light .back{color:#0b2b24}
+html.light .gate h2,html.light .gbx{color:#0b2b24}
+.reelwrap{position:relative;overflow:hidden;border-radius:18px;margin-top:12px;padding:16px 0;background:#08110e}
+.reel{display:flex;gap:12px;will-change:transform;padding-left:12px}
+.rc{flex:none;width:120px;height:140px;border-radius:18px;border:2px solid #10d9a055;background:linear-gradient(160deg,#12332b,#0b1f1a);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px}
+.ri{font-size:46px;line-height:1;color:#e8fff7}.rl{font-size:15px;font-weight:700;text-align:center;padding:0 6px}
+.mk{position:absolute;left:50%;width:0;height:0;border-left:9px solid transparent;border-right:9px solid transparent;transform:translateX(-50%);z-index:2}
+.mk1{top:0;border-top:12px solid #fbbf24}.mk2{bottom:0;border-bottom:12px solid #fbbf24}
+.goal{display:flex;justify-content:space-between;padding:10px 12px;border-radius:12px;background:#08110e;margin-top:8px;border:1px solid #10d9a022}
+.goal.done{border-color:#10d9a0;background:#10332a}.goal.done span::after{content:" - reached"}
+html.light .reelwrap{background:#eaf7f2}html.light .rc{background:#fff;border-color:#bfe9dc}html.light .ri{color:#0b2b24}
+html.light .goal{background:#f1faf7;border-color:#cdeee3}html.light .goal.done{background:#d8f5ec;border-color:#0fa37f}
+#v-gift.on{display:flex;flex-direction:column;position:fixed;inset:0;z-index:60;overflow:hidden;color:#fff;
+ background:repeating-conic-gradient(from 0deg at 50% 52%,#ffffff0f 0 9deg,#ffffff00 9deg 18deg),radial-gradient(circle at 50% 52%,#138a6e 0,#07241d 58%,#030c0a 100%)}
+#v-gift .gback{position:absolute;top:calc(14px + env(safe-area-inset-top,0px));left:14px;z-index:3;border:0;border-radius:999px;background:#0000004d;color:#fff;font-family:inherit;font-weight:600;font-size:19px;padding:10px 18px;cursor:pointer;backdrop-filter:blur(6px)}
+#v-gift .gcol{flex:1;display:flex;flex-direction:column;justify-content:center;padding:70px 0 150px}
+#v-gift .gtitle{text-align:center;font-size:32px;font-weight:800;margin-bottom:46px;text-shadow:0 2px 18px #0008}
+#v-gift .rw2{position:relative}
+#v-gift .reelwrap{position:relative;overflow:hidden;display:flex;justify-content:center;padding:18px 0;margin:0;border-radius:0;background:#0000002e}
+#v-gift .reelwrap.run{justify-content:flex-start}
+#v-gift .reel{display:flex;gap:16px;width:max-content;padding-left:0}
+#v-gift .rc{flex:none;width:180px;height:220px;border-radius:28px;border:2px solid #ffffff38;background:linear-gradient(160deg,#ffffff2b,#ffffff0a);box-shadow:inset 0 0 34px #ffffff0d,0 10px 30px #0004;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px}
+#v-gift .rc.win{border-color:#fbbf24;box-shadow:0 0 36px #fbbf2480,inset 0 0 34px #fbbf241f}
+#v-gift .ri{font-size:80px;line-height:1;color:#fff}#v-gift .ri.pct{font-size:104px;font-weight:300}
+#v-gift .rl{font-size:25px;font-weight:800;text-align:center;padding:0 10px;line-height:1.15;color:#fff}
+#v-gift .mk{position:absolute;left:50%;width:0;height:0;border-left:22px solid transparent;border-right:22px solid transparent;transform:translateX(-50%);z-index:2;filter:drop-shadow(0 0 10px #fbbf2499)}
+#v-gift .mk1{top:-34px;border-top:30px solid #fcd34d}#v-gift .mk2{bottom:-34px;border-bottom:30px solid #fcd34d}
+#v-gift .gstat{text-align:center;margin-top:52px;font-size:20px;color:#d7f5ec}
+#v-gift .goals{display:flex;gap:10px;margin:14px 16px 0}
+#v-gift .gtoggle{display:block;margin:60px auto 0;border:1px solid #ffffff40;background:#0000003d;color:#e8fff7;border-radius:999px;padding:10px 22px;font-family:inherit;font-weight:600;font-size:17px;cursor:pointer}
+#v-gift .goal{flex:1;flex-direction:column;align-items:center;text-align:center;gap:4px;margin:0;padding:12px 6px;font-size:16px;border-radius:18px;background:#0000003d;border:1px solid #ffffff2e;color:#fff}
+#v-gift .goal b{font-size:17px}
+#v-gift .goal.done{border-color:#fbbf24;background:#fbbf2426}#v-gift .goal.done span::after{content:" \2713"}
+#v-gift .gnote{text-align:center;font-size:14px;color:#a9d6c9;margin:16px 26px 0;line-height:1.4}
+#v-gift .gspin{position:absolute;left:18px;right:18px;bottom:calc(22px + env(safe-area-inset-bottom,0px));border:0;border-radius:26px;padding:26px;font-family:inherit;font-weight:800;font-size:30px;color:#3b2a00;background:linear-gradient(135deg,#fde68a,#f59e0b);box-shadow:0 0 46px #f59e0b66;cursor:pointer}
+#v-gift .gspin:disabled{opacity:.62}
+#wusdt,#wngn{margin-top:14px}
+.wbal{background:linear-gradient(135deg,#0f4a3b,#087a5c);border-radius:24px;padding:18px;color:#fff;display:flex;flex-direction:column;gap:4px}
+.wbal b{font-size:32px}.wbal small{opacity:.85;font-size:15px}
+.wopt{padding:16px 14px;margin-bottom:12px;border-radius:24px}
+.wopt .ic{width:56px;height:56px;border-radius:50%;font-size:28px;font-weight:800;color:#fff}
+.wopt .ic.usd{background:linear-gradient(135deg,#34f0b8,#087a5c)}
+.wopt .ic.ngn{background:linear-gradient(135deg,#fde68a,#f59e0b);color:#3a2300}
+.wopt .t{font-size:21px}
+.banks{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.bank{border:1px solid #10d9a033;background:#08110e;color:inherit;border-radius:16px;padding:14px 8px;font-weight:700;font-size:17px;font-family:inherit;cursor:pointer}
+.bank.sel{border-color:#fbbf24;background:#10332a;box-shadow:0 0 0 2px #fbbf2455}
+.ngnbox{margin-top:12px;border-radius:18px;padding:14px;background:#10332a;display:flex;flex-direction:column;gap:2px}
+.ngnbox b{font-size:28px;color:#fbbf24}.ngnbox small{color:#a7d8c9}
+html.light .bank{background:#f1faf7;border-color:#bfe9dc}html.light .bank.sel{background:#d8f5ec;border-color:#0fa37f;box-shadow:0 0 0 2px #0fa37f44}
+html.light .ngnbox{background:#d8f5ec}html.light .ngnbox b{color:#0a8a6a}html.light .ngnbox small{color:#3d6b60}
+.gate .gbars{display:none}
+.gate.ld .gv{display:none}
+.gate.ld .glogo{width:92px;height:92px;border-radius:28px;background:#121c19;box-shadow:0 0 50px #10d9a044;display:flex;align-items:center;justify-content:center;margin:0 auto}
+.gate.ld .gbars{display:flex;align-items:flex-end;gap:6px;height:44px}
+.gate.ld .gbars i{display:block;width:8px;border-radius:5px;background:linear-gradient(180deg,#6ff5cf,#10a37f);animation:bars 1.2s ease-in-out infinite}
+.gate.ld .gbars i:nth-child(1){height:22px;animation-delay:0s}.gate.ld .gbars i:nth-child(2){height:36px;animation-delay:.12s}
+.gate.ld .gbars i:nth-child(3){height:26px;animation-delay:.24s}.gate.ld .gbars i:nth-child(4){height:40px;animation-delay:.36s}
+.gate.ld .gbars i:nth-child(5){height:14px;animation-delay:.48s}
+@keyframes bars{0%,100%{transform:scaleY(.55)}50%{transform:scaleY(1)}}
+.gate.ld h2{font-size:34px;margin:26px 0 6px;background:linear-gradient(90deg,#10d9a0,#6ff5cf,#9ae6ff);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}
+.gate.ld #gmsg{color:#8aa89e;font-size:19px}
+.gate.ld .vbar{max-width:300px;height:6px;margin-top:26px;background:#17231f}
+html.light .gate.ld .glogo{background:#e3f6ef}html.light .gate.ld #gmsg{color:#5b7d74}
+.st{font-size:14px;font-weight:700;padding:5px 12px;border-radius:99px;white-space:nowrap}
+.st-pending{background:#4a3a0f;color:#fbbf24}.st-paid{background:#10332a;color:#6ff5cf}.st-rejected{background:#3a1d1d;color:#ffb4b4}
+html.light .st-pending{background:#fff1c9;color:#8a5a00}html.light .st-paid{background:#d8f5ec;color:#0a8a6a}html.light .st-rejected{background:#fde2e2;color:#a33}
+button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+</style>
+</head>
+<body>
+<div class="app">
+<div class="band">
+  <div id="hdx">
+    <div class="hello"><div class="av">M</div><div><small>Your account is ready</small><b>Michael.Tech</b></div></div>
+    <div class="chips"><button class="chip mid" data-t="Balance"><span class="dot d2">₮</span><span id="bal2">0.117399</span> ⭐ <span id="ta2">112</span></button><button class="chip" data-t="Withdraw"><span class="dot d3">$</span>Withdraw</button></div>
+  </div>
+</div>
+<div class="sheet2">
+<div id="v-home" class="view on">
+  <div id="ann" class="card" style="display:none;margin-bottom:14px"><img id="annimg" alt="" style="display:none;width:100%;border-radius:18px;margin-bottom:10px"><div id="annmsg" style="font-size:18px"></div></div>
+
+  <section class="card">
+    <div class="lbl">Your profit</div>
+    <div class="big" id="profit">$0.00005800</div>
+    <button class="claim" id="claim">CLAIM PROFIT</button>
+    <p class="daily lbl">Daily mining <b>+0.0320</b></p>
+    <p class="note">Mining live. Claim to move it to your main balance.</p>
+    <div class="coins" aria-hidden="true"><div class="coin c1">₮</div><div class="coin c2">₮</div><div class="coin c3">$</div><div class="coin c4">$</div></div>
+    <div class="bal">
+      <div><span class="ico ta">TA</span><span><small>TA</small><b id="ta">112</b></span></div>
+      <div><span class="ico us">₮</span><span><small>USDT</small><b id="usdt">0.117399</b></span></div>
+    </div>
+  </section>
+
+  <div class="row">
+    <button class="act" data-t="Tasks"><span class="pot"><svg viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4h6v3H9zM9 12h6M9 16h4"/></svg></span><span><b>Tasks</b><span>Earn free spins</span></span></button>
+    <button class="act" data-t="Withdraw"><span class="pot"><svg viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h13v4"/><rect x="3" y="7" width="18" height="13" rx="2"/><circle cx="16.5" cy="13.5" r="1.2"/></svg></span><span><b>Withdraw</b><span>24/7 service</span></span></button>
+  </div>
+
+  <section class="gcard"><div class="bd" aria-hidden="true">🎁</div><span class="tag">FREE BONUSES</span><h2>Open Gift Boxes and get free prizes</h2><p>Spins left: <b id="sp2">1</b>. USDT is waiting for you!</p><button class="gobtn" data-t="Gift">Open the chest <span>›</span></button></section>
+</div>
+
+<div id="v-history" class="view">
+  <div class="ttl"><button class="back" data-t="Home" aria-label="Back">‹</button>Transaction history</div>
+  <div id="hl"></div>
+</div>
+
+<div id="v-ref" class="view">
+  <div class="ttl"><button class="back" data-t="Home" aria-label="Back">‹</button>Referral Program</div>
+  <div class="li"><span class="ic">👤</span><span class="t"><small>Invited by</small><span id="invby">None</span></span></div>
+  <div class="pbox"><b style="font-size:20px">Invite and earn</b><p class="lbl" style="margin-top:6px">Every friend who joins with your link earns you 0.05 USDT and 1 free spin.</p></div>
+  <div class="stat">
+    <div class="tp"><span>Friends invited</span><b id="rtot">0</b></div>
+    <div class="tp" style="border-top:1px solid #fff4;padding-top:12px"><span>Total earned</span><b id="rearn" style="font-size:26px">0.000000</b></div>
+  </div>
+  <div class="pbox"><div class="lbl">Your referral link</div>
+    <input class="inp" id="rl" readonly value="">
+    <div class="fx"><button class="btn2 tg" data-t="Sharing on Telegram">Telegram</button><button class="btn2 cp" id="copy">Copy</button></div></div>
+</div>
+
+<div id="v-profile" class="view">
+  <div class="lbl" style="font-size:20px;margin:6px 0 14px">Invited by: <b id="invby2" style="color:var(--ink)">None</b></div>
+  <button class="li" data-t="Authenticator"><span class="ic">🛡️</span><span class="t">Authenticator</span><span class="ch">▢</span></button>
+  <button class="li" data-t="Language"><span class="ic">🌐</span><span class="t">Language</span><span class="lbl" id="langlbl">🇬🇧 English</span><span class="ch">›</span></button>
+  <button class="li" data-t="Theme"><span class="ic">🖼️</span><span class="t">Theme</span><span class="lbl" id="themelbl">🌙 Dark</span><span class="ch">›</span></button>
+  <div class="li"><span class="ic">🔔</span><span class="t">Notifications</span><button class="tog on" aria-label="Notifications"></button></div>
+  <button class="li" data-t="Privacy Policy"><span class="ic">🔒</span><span class="t">Privacy Policy</span></button>
+  <button class="li" data-t="Support"><span class="ic">❓</span><span class="t">FAQ</span></button>
+  <button class="li" data-t="Support"><span class="ic">🛟</span><span class="t">Support</span><span class="ch">›</span></button>
+</div>
+
+<div id="v-gift" class="view">
+  <button class="gback" data-t="Home" aria-label="Back">‹ Back</button>
+  <div class="gcol">
+    <div class="gtitle">Possible prizes</div>
+    <div class="rw2"><div class="mk mk1"></div><div class="reelwrap"><div class="reel" id="reel"></div></div><div class="mk mk2"></div></div>
+    <div class="gstat" style="display:none">Spins left: <b id="sp">1</b> &nbsp;|&nbsp; Spins today: <b id="stoday">0</b></div>
+    <button class="gtoggle" id="gtog" style="display:none">Hide ▴</button>
+    <div class="goals" id="goalsbox" style="display:none">
+      <div class="goal" data-n="5"><span>5 spins</span><b>💵 0.01 USDT</b></div>
+      <div class="goal" data-n="8"><span>8 spins</span><b>💵 0.05 USDT</b></div>
+      <div class="goal" data-n="20"><span>20 spins</span><b>💵 1 USDT</b></div>
+    </div>
+  </div>
+  <button class="btn2 gspin" id="spinbtn">Spin</button>
+</div>
+
+<div id="v-tasks" class="view">
+  <div class="ttl"><button class="back" data-t="Home" aria-label="Back">‹</button>Tasks</div>
+  <div class="tsum"><small>Complete tasks to earn free spins</small><b><span id="tdn">0</span> / <span id="tt2">0</span> completed</b><div class="bar2"><i id="tbar"></i></div></div>
+  <div id="tl"></div>
+</div>
+
+<div id="v-withdraw" class="view">
+  <div class="ttl"><button class="back" id="wback" aria-label="Back">‹</button>Withdraw</div>
+  <div class="wbal"><small>Available balance</small><b id="wbal">0.00000000 USDT</b><small>Minimum withdrawal: 0.20000000 USDT</small></div>
+
+  <div id="wstep1">
+    <p class="lbl" style="margin:16px 4px 10px">Choose how you want to be paid</p>
+    <button class="li wopt" id="opt-usdt"><span class="ic usd">₮</span><span class="t">USDT<small>BNB Smart Chain (BEP20)</small></span><span class="ch">›</span></button>
+    <button class="li wopt" id="opt-ngn"><span class="ic ngn">₦</span><span class="t">Naira<small>Bank transfer</small></span><span class="ch">›</span></button>
+    <button class="li" data-t="Withdrawal history" style="margin-top:6px"><span class="ic">🧾</span><span class="t">Withdrawal history</span><span class="ch">›</span></button>
+  </div>
+
+  <div id="wusdt" style="display:none">
+    <div class="pbox"><b style="font-size:19px">Withdraw USDT</b><p class="lbl" style="margin-top:4px">Network: BNB Smart Chain (BEP20)</p>
+      <input class="inp" id="wa" type="number" step="0.00000001" min="0" placeholder="Amount (USDT)">
+      <input class="inp" id="wd" placeholder="BEP20 wallet address (0x...)">
+      <button class="btn2 sv" id="wg" style="width:100%;margin-top:8px">Withdraw</button></div>
+  </div>
+
+  <div id="wngn" style="display:none">
+    <div class="pbox"><b style="font-size:19px">Withdraw to bank</b>
+      <input class="inp" id="nname" placeholder="Account holder name">
+      <input class="inp" id="nacc" inputmode="numeric" maxlength="10" placeholder="Account number (10 digits)">
+      <p class="lbl" style="margin:10px 0 6px">Select your bank</p>
+      <div class="banks" id="banks"></div>
+      <input class="inp" id="namt" type="number" step="0.00000001" min="0" placeholder="Amount (USDT)" style="margin-top:12px">
+      <div class="ngnbox"><small>You will receive</small><b id="nrecv">₦ 0.00</b><small id="nrate">Rate: -</small></div>
+      <button class="btn2 sv" id="ng" style="width:100%;margin-top:8px">Withdraw to bank</button>
+      <p class="lbl" style="margin-top:8px;font-size:15px">Bank transfers are reviewed and paid by our team.</p></div>
+  </div>
+</div>
+
+<div id="v-whist" class="view">
+  <div class="ttl"><button class="back" data-t="Withdraw" aria-label="Back">‹</button>Withdrawal history</div>
+  <div id="whl"></div>
+</div>
+
+<div id="v-privacy" class="view">
+  <div class="ttl"><button class="back" data-t="Home" aria-label="Back">‹</button>Privacy Policy</div>
+  <div class="pbox"><b style="font-size:19px">What we collect</b><p class="lbl" style="margin-top:6px">Your Telegram ID, username and language, your balances and activity (claims, spins, tasks, referrals), and the BEP20 wallet address you enter when you withdraw.</p></div>
+  <div class="pbox"><b style="font-size:19px">How we use it</b><p class="lbl" style="margin-top:6px">To run the app, credit rewards, process withdrawals, prevent abuse and contact you about your account.</p></div>
+  <div class="pbox"><b style="font-size:19px">Sharing</b><p class="lbl" style="margin-top:6px">We do not sell your data. We only share it when needed to process a withdrawal or when the law requires it.</p></div>
+  <div class="pbox"><b style="font-size:19px">Security</b><p class="lbl" style="margin-top:6px">Balances are stored on our server, not on your device. We never ask for your wallet password or seed phrase. Never share them with anyone.</p></div>
+  <div class="pbox"><b style="font-size:19px">Your choices</b><p class="lbl" style="margin-top:6px">Contact Support to ask about or delete your data.</p></div>
+  <p class="lbl" style="margin:8px 4px">Last updated: December 2026</p>
+</div>
+
+<div id="v-support" class="view">
+  <div class="ttl"><button class="back" data-t="Home" aria-label="Back">‹</button>Support</div>
+  <a id="cs" class="btn2 tg" style="display:block;text-align:center;text-decoration:none;margin-bottom:14px" href="https://t.me/upportcontact" target="_blank" rel="noopener">Contact Support</a>
+  <div class="lbl" style="font-size:20px;margin:6px 0 10px">FAQ</div>
+  <details><summary>How do I win USDT from the gift boxes?</summary><p>Your 5th spin of the day pays 0.01 USDT, your 8th pays 0.05 USDT and your 20th pays 1 USDT. Other spins can give +10 TA or nothing. The count resets every day.</p></details>
+  <details><summary>How do I claim my profit?</summary><p>Your mining profit grows live on Home. Tap CLAIM PROFIT to move it to your main balance.</p></details>
+  <details><summary>How do I withdraw?</summary><p>Open Withdraw on Home. The minimum withdrawal is 0.20000000 USDT, sent on BNB Smart Chain (BEP20).</p></details>
+  <details><summary>How does the referral program work?</summary><p>Share your link from Referrals. Bonuses appear in History.</p></details>
+</div>
+</div>
+</div>
+
+<nav>
+  <button class="homeb on" data-t="Home" aria-label="Home"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg></button>
+  <div class="pillnav">
+    <button class="nb" data-t="Support"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3.5"/><path d="M5.6 5.6l3.9 3.9M14.5 14.5l3.9 3.9M18.4 5.6l-3.9 3.9M9.5 14.5l-3.9 3.9"/></svg>Support</button>
+    <button class="nb" data-t="History"><svg viewBox="0 0 24 24"><path d="M6 3h8l5 5v13H6zM14 3v5h5M9 12h7M9 15.5h7M9 19h4"/></svg>History</button>
+    <button class="nb" data-t="Referrals"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="4"/><path d="M2 21v-2a5 5 0 0 1 5-5h4M18 12v6M15 15h6"/></svg>Referrals</button>
+    <button class="nb" data-t="Profile"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4.5"/><path d="M4 21v-1a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v1"/></svg>Profile</button>
+  </div>
+</nav>
+<div class="modal" id="lm"><div class="mbox"><b>Language</b><div id="ll" style="margin-top:12px"></div></div></div>
+<div class="gate on ld" id="gate"><div class="gbx"><div class="glogo"><span class="gv">V</span><span class="gbars"><i></i><i></i><i></i><i></i><i></i></span></div><h2><span class="h-a">Join to start mining</span><span class="h-b">VaultoraAI</span></h2><p class="lbl" id="gmsg">Connecting to VaultoraAI...</p>
+  <div class="vbar"><i></i></div>
+  <div class="li"><span class="ic"><svg viewBox="0 0 24 24"><path d="M21 3L3 10.5l6.5 2.5L12 20l3-5.5zM9.5 13L21 3"/></svg></span><span class="t">Official Channel<small>News and updates</small></span><button class="btn2 sv gj" data-u="https://t.me/fficialchannel" style="padding:10px 18px;font-size:17px">Join</button></div>
+  <div class="li"><span class="ic"><svg viewBox="0 0 24 24"><path d="M21 3L3 10.5l6.5 2.5L12 20l3-5.5zM9.5 13L21 3"/></svg></span><span class="t">Live PayOut<small>Payout updates</small></span><button class="btn2 sv gj" data-u="https://t.me/shedylegit" style="padding:10px 18px;font-size:17px">Join</button></div>
+  <button class="btn2 sv" id="gc" style="width:100%;margin-top:18px">Continue</button></div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+var API='https://onozoumfpcvujatoqixe.supabase.co/functions/v1/api';
+var BOT_LINK='https://t.me/VaultoraAI_bot/vaultora';
+var tg=window.Telegram&&window.Telegram.WebApp;
+if(tg){try{tg.ready();tg.expand()}catch(e){}}
+var $=function(i){return document.getElementById(i)};
+var toast=$('toast'),tm,gate=$('gate');
+function show(m){toast.textContent=window.T?window.T(m):m;toast.classList.add('on');clearTimeout(tm);tm=setTimeout(function(){toast.classList.remove('on')},1800)}
+function ol(u){try{if(tg&&tg.openTelegramLink&&u.indexOf('https://t.me/')===0){tg.openTelegramLink(u);return}}catch(x){}window.open(u,'_blank')}
+function call(action,data){
+  return fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},
+    body:JSON.stringify(Object.assign({initData:tg?tg.initData:'',action:action},data||{}))}).then(function(r){return r.text().then(function(t){try{return JSON.parse(t)}catch(e){throw new Error('HTTP '+r.status+' '+t.slice(0,90))}})})
+}
+var T0=Date.now(),NGN=0,S={balance:0,ta:0,spins:0},base=0,t0=Date.now(),rate=0.032/86400,me=null,autoTried=false;
+function pend(){return base+(Date.now()-t0)/1000*rate}
+function draw(){
+  var b=Number(S.balance).toFixed(6);
+  $('profit').textContent='$'+pend().toFixed(8);
+  $('usdt').textContent=b;$('bal2').textContent=b;
+  ['ta','ta2'].forEach(function(i){$(i).textContent=S.ta});
+  ['sp','sp2'].forEach(function(i){$(i).textContent=S.spins});
+  $('stoday').textContent=S.today||0;
+  document.querySelectorAll('.goal').forEach(function(g){g.classList.toggle('done',(S.today||0)>=+g.dataset.n)});
+}
+setInterval(draw,1000);
+
+// ---------- navigation ----------
+var map={Home:'v-home',History:'v-history',Referrals:'v-ref',Profile:'v-profile',Support:'v-support',Tasks:'v-tasks',Gift:'v-gift','Privacy Policy':'v-privacy',Withdraw:'v-withdraw','Withdrawal history':'v-whist'};
+var soon={Authenticator:1};
+function go(n){
+  document.querySelectorAll('.view').forEach(function(v){v.classList.remove('on')});
+  $(map[n]).classList.add('on');
+  document.querySelectorAll('.nb,.homeb').forEach(function(x){x.classList.toggle('on',x.dataset.t===n)});
+  $('hdx').style.display=(n==='Home'||n==='Profile')?'block':'none';
+  window.scrollTo(0,0);
+  if(n==='History')loadHistory();
+  if(n==='Withdraw')wInit();
+  if(n==='Withdrawal history')loadWH();
+}
+document.querySelectorAll('[data-t]').forEach(function(b){
+  var n=b.dataset.t;
+  b.addEventListener('click',function(){
+    if(map[n])go(n);
+    else if(n==='Closing'&&tg)tg.close();
+    else if(soon[n])show('Coming soon');
+  });
+});
+document.querySelectorAll('.tog').forEach(function(t){t.addEventListener('click',function(){t.classList.toggle('on')})});
+go('Home');
+
+// ---------- load state ----------
+function load(){
+  return call('me').then(function(r){
+    if(r.error){
+      $('gmsg').textContent=r.error==='unauthorized'?'Please open this app from Telegram.':'Server error: '+String(r.error).slice(0,140);
+      gate.classList.remove('ld');gate.classList.add('on');return;
+    }
+    me=r;NGN=Number(r.ngnRate)||0;S=r.user;S.today=r.spinsToday||0;base=r.pending;t0=Date.now();rate=r.rate;draw();
+    if(r.user.joined_ok){setTimeout(function(){gate.classList.remove('on');gate.classList.remove('ld')},Math.max(0,1600-(Date.now()-T0)))}
+    else{
+      gate.classList.add('on');
+      if(!autoTried){
+        autoTried=true;gate.classList.add('ld');$('gmsg').textContent='Verifying your channels...';
+        call('check').then(function(c){
+          if(c&&c.joined)load();
+          else{gate.classList.remove('ld');$('gmsg').textContent='Join both channels, then tap Continue.'}
+        }).catch(function(){gate.classList.remove('ld');$('gmsg').textContent='Join both channels, then tap Continue.'});
+      }else{gate.classList.remove('ld');$('gmsg').textContent='Join both channels, then tap Continue.'}
+    }
+    renderTasks(r.tasks);renderAnn(r.announcement);renderRef(r);
+  }).catch(function(e){$('gmsg').textContent='Connection problem: '+String(e&&e.message||e).slice(0,140);gate.classList.remove('ld');gate.classList.add('on')});
+}
+var u=tg&&tg.initDataUnsafe&&tg.initDataUnsafe.user;
+if(u){var nm=u.first_name||u.username||'Friend';document.querySelector('.hello b').textContent=nm;document.querySelector('.hello .av').textContent=nm.charAt(0).toUpperCase()}
+document.addEventListener('visibilitychange',function(){if(!document.hidden){autoTried=false;load()}});
+
+// ---------- gate ----------
+document.querySelectorAll('.gj').forEach(function(b){b.addEventListener('click',function(){ol(b.dataset.u)})});
+$('gc').addEventListener('click',function(){
+  call('check').then(function(r){
+    if(r.joined)load();else show('Join both channels first');
+  }).catch(function(){show('Connection problem')});
+});
+
+// ---------- claim ----------
+$('claim').addEventListener('click',function(){
+  call('claim').then(function(r){
+    if(r.error==='nothing'){show('Nothing to claim yet');return}
+    if(r.error){show('Could not claim. Try again');return}
+    S.balance=r.balance;base=0;t0=Date.now();draw();show('Claimed to main balance');
+  }).catch(function(){show('Connection problem')});
+});
+
+// ---------- withdraw ----------
+var BANKS=['First Bank','UBA Bank','Zenith Bank','Paycom (OPay)','PalmPay'],wbank='';
+function wStep(id){['wstep1','wusdt','wngn'].forEach(function(x){$(x).style.display=(x===id)?'block':'none'})}
+function wInit(){
+  $('wbal').textContent=Number(S.balance).toFixed(8)+' USDT';
+  wStep('wstep1');wbank='';
+  document.querySelectorAll('.bank').forEach(function(b){b.classList.remove('sel')});
+}
+BANKS.forEach(function(n){
+  var b=document.createElement('button');b.className='bank';b.textContent=n;
+  b.addEventListener('click',function(){
+    wbank=n;document.querySelectorAll('.bank').forEach(function(x){x.classList.toggle('sel',x===b)});
+  });
+  $('banks').appendChild(b);
+});
+$('wback').addEventListener('click',function(){
+  if($('wstep1').style.display==='none')wStep('wstep1');else go('Home');
+});
+$('opt-usdt').addEventListener('click',function(){wStep('wusdt')});
+$('opt-ngn').addEventListener('click',function(){
+  if(!(NGN>0)){show('Naira withdrawals are not available right now');return}
+  $('nrate').textContent='Rate: \u20a6'+NGN.toLocaleString()+' per 1 USDT';
+  wStep('wngn');
+});
+function nCalc(){var a=parseFloat($('namt').value)||0;$('nrecv').textContent='\u20a6 '+(a*NGN).toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2})}
+$('namt').addEventListener('input',nCalc);
+var WERR={naira_unavailable:'Naira withdrawals are not available right now',bad_bank:'Select a bank',bad_account_number:'Enter a valid 10-digit account number',bad_account_name:'Enter the account holder name',insufficient:'Insufficient balance','min_0.2':'Minimum withdrawal is 0.20000000 USDT',bad_address:'Enter a valid BEP20 address (0x...)'};
+function wSend(payload,a){
+  call('withdraw',payload).then(function(r){
+    if(r.error){show(WERR[r.error]||('Withdrawal failed: '+r.error));return}
+    S.balance=Number(S.balance)-a;draw();show('Withdrawal request submitted');go('Home');
+  }).catch(function(){show('Connection problem')});
+}
+$('wg').addEventListener('click',function(){
+  var a=Math.round(parseFloat($('wa').value)*1e8)/1e8,d=$('wd').value.trim();
+  if(!(a>0)){show('Enter an amount');return}
+  if(a<0.2){show('Minimum withdrawal is 0.20000000 USDT');return}
+  if(a>Number(S.balance)){show('Insufficient balance');return}
+  if(!/^0x[a-fA-F0-9]{40}$/.test(d)){show('Enter a valid BEP20 address (0x...)');return}
+  wSend({method:'usdt',amount:a,address:d},a);
+});
+$('ng').addEventListener('click',function(){
+  var a=Math.round(parseFloat($('namt').value)*1e8)/1e8,nm=$('nname').value.trim(),ac=$('nacc').value.trim();
+  if(nm.length<3){show('Enter the account holder name');return}
+  if(!/^\d{10}$/.test(ac)){show('Enter a valid 10-digit account number');return}
+  if(!wbank){show('Select a bank');return}
+  if(!(a>0)){show('Enter an amount');return}
+  if(a<0.2){show('Minimum withdrawal is 0.20000000 USDT');return}
+  if(a>Number(S.balance)){show('Insufficient balance');return}
+  wSend({method:'bank',amount:a,bank:wbank,account_name:nm,account_number:ac},a);
+});
+
+// ---------- withdrawal history ----------
+var STL={pending:'Pending',paid:'Paid',rejected:'Rejected (refunded)'};
+function loadWH(){
+  call('withdrawals').then(function(r){
+    var box=$('whl');box.textContent='';
+    if(!r.rows||!r.rows.length){var e=document.createElement('p');e.className='lbl';e.textContent='No withdrawals yet';box.appendChild(e);return}
+    r.rows.forEach(function(x){
+      var row=document.createElement('div');row.className='li';
+      var ic=document.createElement('span');ic.className='ic';ic.textContent=x.method==='bank'?'\u20a6':'\u20ae';
+      var t=document.createElement('span');t.className='t';
+      t.textContent=Number(x.amount).toFixed(8)+' USDT';
+      var s1=document.createElement('small');
+      var tail=String(x.method==='bank'?x.account_number:x.address||'').slice(-4);
+      s1.textContent=(x.method==='bank'?(x.bank+' \u2022\u2022\u2022\u2022 '+tail+'  \u20a6'+Number(x.ngn_amount).toLocaleString()):('BEP20 \u2022\u2022\u2022\u2022 '+tail));
+      var s2=document.createElement('small');s2.textContent=new Date(x.created_at).toLocaleString();
+      t.appendChild(s1);t.appendChild(s2);
+      var st=document.createElement('span');st.className='st st-'+x.status;st.textContent=STL[x.status]||x.status;
+      row.appendChild(ic);row.appendChild(t);row.appendChild(st);box.appendChild(row);
+    });
+  }).catch(function(){show('Connection problem')});
+}
+
+// ---------- gift boxes (TA prizes only) ----------
+var CARDS={usdt1:['\uD83D\uDCB5','1 USDT'],u001:['\uD83D\uDCB5','0.01 USDT'],u005:['\uD83D\uDCB5','0.05 USDT'],star:['\u2B50','+10 TA'],none:['%','Come back next time']};
+var KEYS=['usdt1','none','star','u001','u005'],reel=$('reel'),busy=false;
+function mk(k){var d=document.createElement('div');d.className='rc';
+  var a=document.createElement('div');a.className='ri'+(k==='none'?' pct':'');a.textContent=CARDS[k][0];
+  var b=document.createElement('div');b.className='rl';b.textContent=CARDS[k][1];d.appendChild(a);d.appendChild(b);return d}
+var IDLE=['u005','none','usdt1','star','u001'];
+function fill(){reel.parentNode.classList.remove('run');reel.style.transition='none';reel.style.transform='translateX(0)';reel.textContent='';IDLE.forEach(function(k){reel.appendChild(mk(k))})}
+fill();
+$('gtog').addEventListener('click',function(){var g=$('goalsbox'),open=g.style.display!=='none';g.style.display=open?'none':'flex';$('gtog').textContent=open?'How to win USDT \u25be':'Hide \u25b4'});
+function keyFor(r){return r.prize==='usdt'?(r.usdt===1?'usdt1':r.usdt===0.05?'u005':'u001'):r.prize==='star'?'star':'none'}
+$('spinbtn').addEventListener('click',function(){
+  if(busy)return;
+  if(S.spins<1){show('No spins left. Complete tasks or invite friends.');return}
+  busy=true;$('spinbtn').textContent='Opening...';$('spinbtn').disabled=true;
+  call('spin').then(function(r){
+    if(r.error){busy=false;$('spinbtn').textContent='Spin';$('spinbtn').disabled=false;show(r.error==='no_spins'?'No spins left':'Try again');return}
+    var key=keyFor(r),N=36,T=30;
+    reel.parentNode.classList.add('run');reel.style.transition='none';reel.style.transform='translateX(0)';reel.textContent='';
+    for(var i=0;i<N;i++)reel.appendChild(mk(i===T?key:KEYS[Math.floor(Math.random()*5)]));
+    var c0=reel.children[0],cw=c0.offsetWidth+(parseFloat(getComputedStyle(reel).columnGap)||12);
+    var wrap=reel.parentNode.offsetWidth,pad=parseFloat(getComputedStyle(reel).paddingLeft)||0;
+    var target=pad+T*cw+c0.offsetWidth/2-wrap/2;
+    void reel.offsetWidth;
+    reel.style.transition='transform 4s cubic-bezier(.12,.7,.15,1)';
+    reel.style.transform='translateX(-'+target+'px)';
+    setTimeout(function(){
+      S.ta=r.ta;S.spins=r.spins;S.balance=r.balance;S.today=r.spinsToday;draw();
+      show(r.prize==='usdt'?('You won '+r.usdt+' USDT!'):r.prize==='star'?'You won +10 TA':'Come back next time');
+      reel.children[T].classList.add('win');busy=false;$('spinbtn').textContent='Spin';$('spinbtn').disabled=false;
+    },4300);
+  }).catch(function(){busy=false;$('spinbtn').textContent='Spin';$('spinbtn').disabled=false;show('Connection problem')});
+});
+
+// ---------- tasks ----------
+var PLANE='<svg viewBox="0 0 24 24"><path d="M21 3L3 10.5l6.5 2.5L12 20l3-5.5zM9.5 13L21 3"/></svg>';
+function renderTasks(list){
+  var box=$('tl');box.textContent='';var done=0;
+  (list||[]).forEach(function(t){
+    if(t.done)done++;
+    var c=document.createElement('div');c.className='task';c.style.marginBottom='10px';
+    var ic=document.createElement('div');ic.className='tic';ic.innerHTML=PLANE;
+    var tb=document.createElement('div');tb.className='tb';
+    var b1=document.createElement('b');b1.textContent=t.title;
+    var p=document.createElement('p');p.textContent=t.description||'';
+    var rw=document.createElement('span');rw.className='rw';rw.textContent='+'+t.reward_spins+' spin'+(t.reward_spins>1?'s':'');
+    tb.appendChild(b1);tb.appendChild(p);tb.appendChild(rw);
+    var btn=document.createElement('button');btn.className='btn2 sv';btn.style.cssText='padding:10px 18px;font-size:17px';
+    var started=false;btn.textContent=t.done?'Done':'Join';
+    if(t.done){btn.disabled=true;btn.style.opacity='.5'}
+    btn.addEventListener('click',function(){
+      if(t.done)return;
+      if(!started){
+        call('task_start',{task_id:t.id}).then(function(){
+          started=true;btn.textContent='Claim';
+          if(t.url)ol(t.url);
+          show('Complete the task, return here and tap Claim');
+        });return;
+      }
+      call('task_done',{task_id:t.id}).then(function(r){
+        if(r.error){show(r.error==='not_joined'?'Join the channel first':r.error==='too_fast'?'Wait a few seconds, then try again':'Could not claim');return}
+        t.done=true;btn.textContent='Done';btn.disabled=true;btn.style.opacity='.5';
+        S.spins=r.spins;draw();show('Task complete: +'+t.reward_spins+' spin');load();
+      });
+    });
+    c.appendChild(ic);c.appendChild(tb);c.appendChild(btn);box.appendChild(c);
+  });
+  $('tdn').textContent=done;$('tt2').textContent=(list||[]).length;
+  $('tbar').style.width=(list&&list.length?Math.round(done/list.length*100):0)+'%';
+}
+
+// ---------- announcement ----------
+function renderAnn(a){}
+
+// ---------- referrals ----------
+function renderRef(r){
+  var id=u?u.id:'';
+  $('rl').value='https://t.me/VaultoraAI_bot?start=ref_'+id;
+  $('rtot').textContent=r.refs||0;
+  $('rearn').textContent=Number(r.earned||0).toFixed(6);
+  var inv=r.user.referred_by?('User '+r.user.referred_by):'None';
+  $('invby').textContent=inv;$('invby2').textContent=inv;
+}
+$('copy').addEventListener('click',function(){
+  var i=$('rl');i.select();
+  try{navigator.clipboard.writeText(i.value)}catch(e){}show('Link copied');
+});
+document.querySelectorAll('[data-t="Sharing on Telegram"]').forEach(function(b){b.addEventListener('click',function(){
+  ol('https://t.me/share/url?url='+encodeURIComponent($('rl').value)+'&text='+encodeURIComponent('Join Vaultora AI and start mining'));
+})});
+
+// ---------- history ----------
+var LBL={claim:'Profit Claim',referral:'Referral Bonus',spin:'Gift Box',spin_usdt:'Gift Box',bonus:'Bonus',task:'Task Reward',withdraw:'Withdrawal',refund:'Refund'};
+function loadHistory(){
+  call('history').then(function(r){
+    var box=$('hl');box.textContent='';
+    if(!r.rows||!r.rows.length){var e=document.createElement('p');e.className='lbl';e.textContent='No transactions yet';box.appendChild(e);return}
+    r.rows.forEach(function(x){
+      var row=document.createElement('div');row.className='li';
+      var ic=document.createElement('span');ic.className='ic';ic.textContent=x.kind==='claim'?'\u2197':'$';
+      var t=document.createElement('span');t.className='t';t.textContent=LBL[x.kind]||x.kind;
+      var sm=document.createElement('small');sm.textContent=new Date(x.created_at).toLocaleString();t.appendChild(sm);
+      var v=document.createElement('span');v.className='v';
+      var n=Number(x.amount);
+      v.textContent=x.kind==='spin'?('+'+n+' TA'):x.kind==='task'?('+'+n+' spin'):((n>=0?'+':'')+n.toFixed(6)+' USDT');
+      if(n<0)v.style.color='#ff8a8a';
+      row.appendChild(ic);row.appendChild(t);row.appendChild(v);box.appendChild(row);
+    });
+  });
+}
+
+// ---------- support ----------
+$('cs').addEventListener('click',function(e){e.preventDefault();ol('https://t.me/upportcontact')});
+
+gate.classList.add('on','ld');$('gmsg').textContent='Connecting to VaultoraAI...';
+load();
+})();
+</script>
+<script>
+(function(){
+var $=function(i){return document.getElementById(i)};
+var tg=window.Telegram&&window.Telegram.WebApp;
+var L=["en","es","fr","pt","ru","tr","id"];
+var NAMES={en:"\uD83C\uDDEC\uD83C\uDDE7 English",es:"\uD83C\uDDEA\uD83C\uDDF8 Espa\u00f1ol",fr:"\uD83C\uDDEB\uD83C\uDDF7 Fran\u00e7ais",pt:"\uD83C\uDDE7\uD83C\uDDF7 Portugu\u00eas",ru:"\uD83C\uDDF7\uD83C\uDDFA \u0420\u0443\u0441\u0441\u043a\u0438\u0439",tr:"\uD83C\uDDF9\uD83C\uDDF7 T\u00fcrk\u00e7e",id:"\uD83C\uDDEE\uD83C\uDDE9 Bahasa Indonesia"};
+var D=[
+["Your account is ready","Tu cuenta est\u00e1 lista","Votre compte est pr\u00eat","Sua conta est\u00e1 pronta","\u0412\u0430\u0448 \u0430\u043a\u043a\u0430\u0443\u043d\u0442 \u0433\u043e\u0442\u043e\u0432","Hesab\u0131n\u0131z haz\u0131r","Akun Anda siap"],
+["Withdraw","Retirar","Retirer","Sacar","\u0412\u044b\u0432\u043e\u0434","\u00c7ekim","Tarik"],
+["Your profit","Tu ganancia","Votre gain","Seu lucro","\u0412\u0430\u0448\u0430 \u043f\u0440\u0438\u0431\u044b\u043b\u044c","Kazanc\u0131n\u0131z","Keuntungan Anda"],
+["CLAIM PROFIT","RECLAMAR GANANCIA","R\u00c9CLAMER LE GAIN","RESGATAR LUCRO","\u0417\u0410\u0411\u0420\u0410\u0422\u042c \u041f\u0420\u0418\u0411\u042b\u041b\u042c","KAZANCI AL","KLAIM KEUNTUNGAN"],
+["Daily mining","Miner\u00eda diaria","Minage quotidien","Minera\u00e7\u00e3o di\u00e1ria","\u0415\u0436\u0435\u0434\u043d\u0435\u0432\u043d\u044b\u0439 \u043c\u0430\u0439\u043d\u0438\u043d\u0433","G\u00fcnl\u00fck madencilik","Penambangan harian"],
+["Mining live. Claim to move it to your main balance.","Minando en vivo. Reclama para pasarlo a tu saldo principal.","Minage en direct. R\u00e9clamez pour le transf\u00e9rer sur votre solde principal.","Minerando ao vivo. Resgate para mover ao saldo principal.","\u041c\u0430\u0439\u043d\u0438\u043d\u0433 \u0438\u0434\u0451\u0442. \u0417\u0430\u0431\u0435\u0440\u0438\u0442\u0435, \u0447\u0442\u043e\u0431\u044b \u043f\u0435\u0440\u0435\u0432\u0435\u0441\u0442\u0438 \u043d\u0430 \u043e\u0441\u043d\u043e\u0432\u043d\u043e\u0439 \u0431\u0430\u043b\u0430\u043d\u0441.","Madencilik canl\u0131. Ana bakiyene aktarmak i\u00e7in talep et.","Penambangan berjalan. Klaim untuk memindahkan ke saldo utama."],
+["Tasks","Tareas","T\u00e2ches","Tarefas","\u0417\u0430\u0434\u0430\u043d\u0438\u044f","G\u00f6revler","Tugas"],
+["Earn free spins","Gana giros gratis","Gagnez des tours gratuits","Ganhe giros gr\u00e1tis","\u0411\u0435\u0441\u043f\u043b\u0430\u0442\u043d\u044b\u0435 \u0432\u0440\u0430\u0449\u0435\u043d\u0438\u044f","\u00dccretsiz \u00e7evirme kazan","Dapatkan putaran gratis"],
+["24/7 service","Servicio 24/7","Service 24h/24","Servi\u00e7o 24/7","\u0420\u0430\u0431\u043e\u0442\u0430\u0435\u0442 24/7","7/24 hizmet","Layanan 24/7"],
+["FREE BONUSES","BONOS GRATIS","BONUS GRATUITS","B\u00d4NUS GR\u00c1TIS","\u0411\u0415\u0421\u041f\u041b\u0410\u0422\u041d\u042b\u0415 \u0411\u041e\u041d\u0423\u0421\u042b","\u00dcCRETS\u0130Z BONUSLAR","BONUS GRATIS"],
+["Open Gift Boxes and get free prizes","Abre cajas de regalo y gana premios gratis","Ouvrez les coffrets cadeaux et gagnez des prix gratuits","Abra caixas de presente e ganhe prêmios grátis","Открывайте подарочные коробки и получайте призы","Hediye kutularını aç, ücretsiz ödüller kazan","Buka kotak hadiah dan dapatkan hadiah gratis"],
+["Spins left:","Giros restantes:","Tours restants :","Giros restantes:","\u041e\u0441\u0442\u0430\u043b\u043e\u0441\u044c \u0432\u0440\u0430\u0449\u0435\u043d\u0438\u0439:","Kalan \u00e7evirme:","Sisa putaran:"],
+[". USDT is waiting for you!",". ¡USDT te está esperando!",". Des USDT vous attendent !",". USDT esperando por você!",". USDT ждёт вас!",". USDT seni bekliyor!",". USDT menunggu Anda!"],
+["Open the chest","Abrir el cofre","Ouvrir le coffre","Abrir o ba\u00fa","\u041e\u0442\u043a\u0440\u044b\u0442\u044c \u0441\u0443\u043d\u0434\u0443\u043a","Sand\u0131\u011f\u0131 a\u00e7","Buka peti"],
+["Transaction history","Historial de transacciones","Historique des transactions","Hist\u00f3rico de transa\u00e7\u00f5es","\u0418\u0441\u0442\u043e\u0440\u0438\u044f \u043e\u043f\u0435\u0440\u0430\u0446\u0438\u0439","\u0130\u015flem ge\u00e7mi\u015fi","Riwayat transaksi"],
+["Referral Program","Programa de referidos","Programme de parrainage","Programa de indica\u00e7\u00e3o","\u0420\u0435\u0444\u0435\u0440\u0430\u043b\u044c\u043d\u0430\u044f \u043f\u0440\u043e\u0433\u0440\u0430\u043c\u043c\u0430","Referans program\u0131","Program referral"],
+["Invited by","Invitado por","Invit\u00e9 par","Convidado por","\u041f\u0440\u0438\u0433\u043b\u0430\u0441\u0438\u043b(\u0430)","Davet eden","Diundang oleh"],
+["None","Ninguno","Aucun","Nenhum","\u041d\u0435\u0442","Yok","Tidak ada"],
+["Invite and earn","Invita y gana","Invitez et gagnez","Convide e ganhe","\u041f\u0440\u0438\u0433\u043b\u0430\u0448\u0430\u0439\u0442\u0435 \u0438 \u0437\u0430\u0440\u0430\u0431\u0430\u0442\u044b\u0432\u0430\u0439\u0442\u0435","Davet et ve kazan","Undang dan dapatkan"],
+["Every friend who joins with your link earns you 0.05 USDT and 1 free spin.","Cada amigo que se une con tu enlace te da 0.05 USDT y 1 giro gratis.","Chaque ami qui rejoint avec votre lien vous rapporte 0,05 USDT et 1 tour gratuit.","Cada amigo que entra pelo seu link rende 0,05 USDT e 1 giro gr\u00e1tis.","\u0417\u0430 \u043a\u0430\u0436\u0434\u043e\u0433\u043e \u0434\u0440\u0443\u0433\u0430 \u043f\u043e \u0432\u0430\u0448\u0435\u0439 \u0441\u0441\u044b\u043b\u043a\u0435: 0.05 USDT \u0438 1 \u0431\u0435\u0441\u043f\u043b\u0430\u0442\u043d\u043e\u0435 \u0432\u0440\u0430\u0449\u0435\u043d\u0438\u0435.","Ba\u011flant\u0131nla kat\u0131lan her arkada\u015f i\u00e7in 0.05 USDT ve 1 \u00fccretsiz \u00e7evirme kazan\u0131rs\u0131n.","Setiap teman yang bergabung lewat tautan Anda memberi 0.05 USDT dan 1 putaran gratis."],
+["Friends invited","Amigos invitados","Amis invit\u00e9s","Amigos convidados","\u041f\u0440\u0438\u0433\u043b\u0430\u0448\u0435\u043d\u043e \u0434\u0440\u0443\u0437\u0435\u0439","Davet edilen arkada\u015flar","Teman diundang"],
+["Total earned","Total ganado","Total gagn\u00e9","Total ganho","\u0412\u0441\u0435\u0433\u043e \u0437\u0430\u0440\u0430\u0431\u043e\u0442\u0430\u043d\u043e","Toplam kazan\u00e7","Total pendapatan"],
+["Your referral link","Tu enlace de referido","Votre lien de parrainage","Seu link de indica\u00e7\u00e3o","\u0412\u0430\u0448\u0430 \u0440\u0435\u0444\u0435\u0440\u0430\u043b\u044c\u043d\u0430\u044f \u0441\u0441\u044b\u043b\u043a\u0430","Referans ba\u011flant\u0131n","Tautan referral Anda"],
+["Copy","Copiar","Copier","Copiar","\u041a\u043e\u043f\u0438\u0440\u043e\u0432\u0430\u0442\u044c","Kopyala","Salin"],
+["Invited by:","Invitado por:","Invit\u00e9 par :","Convidado por:","\u041f\u0440\u0438\u0433\u043b\u0430\u0441\u0438\u043b(\u0430):","Davet eden:","Diundang oleh:"],
+["Authenticator","Autenticador","Authentificateur","Autenticador","\u0410\u0443\u0442\u0435\u043d\u0442\u0438\u0444\u0438\u043a\u0430\u0442\u043e\u0440","Do\u011frulay\u0131c\u0131","Autentikator"],
+["Language","Idioma","Langue","Idioma","\u042f\u0437\u044b\u043a","Dil","Bahasa"],
+["Theme","Tema","Th\u00e8me","Tema","\u0422\u0435\u043c\u0430","Tema","Tema"],
+["Notifications","Notificaciones","Notifications","Notifica\u00e7\u00f5es","\u0423\u0432\u0435\u0434\u043e\u043c\u043b\u0435\u043d\u0438\u044f","Bildirimler","Notifikasi"],
+["Privacy Policy","Pol\u00edtica de privacidad","Politique de confidentialit\u00e9","Pol\u00edtica de privacidade","\u041f\u043e\u043b\u0438\u0442\u0438\u043a\u0430 \u043a\u043e\u043d\u0444\u0438\u0434\u0435\u043d\u0446\u0438\u0430\u043b\u044c\u043d\u043e\u0441\u0442\u0438","Gizlilik politikas\u0131","Kebijakan privasi"],
+["FAQ","Preguntas frecuentes","FAQ","Perguntas frequentes","\u0412\u043e\u043f\u0440\u043e\u0441\u044b \u0438 \u043e\u0442\u0432\u0435\u0442\u044b","SSS","FAQ"],
+["Support","Soporte","Assistance","Suporte","\u041f\u043e\u0434\u0434\u0435\u0440\u0436\u043a\u0430","Destek","Dukungan"],
+["Gift Boxes","Cajas de regalo","Coffrets cadeaux","Caixas de presente","\u041f\u043e\u0434\u0430\u0440\u043e\u0447\u043d\u044b\u0435 \u043a\u043e\u0440\u043e\u0431\u043a\u0438","Hediye kutular\u0131","Kotak hadiah"],
+["Tap a box to open it. Each box uses one spin.","Toca una caja para abrirla. Cada caja usa un giro.","Touchez un coffret pour l'ouvrir. Chaque coffret utilise un tour.","Toque em uma caixa para abrir. Cada caixa usa um giro.","\u041d\u0430\u0436\u043c\u0438\u0442\u0435 \u043d\u0430 \u043a\u043e\u0440\u043e\u0431\u043a\u0443, \u0447\u0442\u043e\u0431\u044b \u043e\u0442\u043a\u0440\u044b\u0442\u044c. \u041e\u0434\u043d\u0430 \u043a\u043e\u0440\u043e\u0431\u043a\u0430 = \u043e\u0434\u043d\u043e \u0432\u0440\u0430\u0449\u0435\u043d\u0438\u0435.","A\u00e7mak i\u00e7in bir kutuya dokun. Her kutu bir \u00e7evirme harcar.","Ketuk kotak untuk membukanya. Setiap kotak memakai satu putaran."],
+["Possible prizes","Premios posibles","Gains possibles","Pr\u00eamios poss\u00edveis","\u0412\u043e\u0437\u043c\u043e\u0436\u043d\u044b\u0435 \u043f\u0440\u0438\u0437\u044b","Olas\u0131 \u00f6d\u00fcller","Hadiah yang mungkin"],
+["Earn more spins","Gana m\u00e1s giros","Gagnez plus de tours","Ganhe mais giros","\u0411\u043e\u043b\u044c\u0448\u0435 \u0432\u0440\u0430\u0449\u0435\u043d\u0438\u0439","Daha fazla \u00e7evirme kazan","Dapatkan lebih banyak putaran"],
+["Invite a friend or complete tasks to get free spins.","Invita a un amigo o completa tareas para obtener giros gratis.","Invitez un ami ou accomplissez des t\u00e2ches pour gagner des tours gratuits.","Convide um amigo ou conclua tarefas para ganhar giros gr\u00e1tis.","\u041f\u0440\u0438\u0433\u043b\u0430\u0441\u0438\u0442\u0435 \u0434\u0440\u0443\u0433\u0430 \u0438\u043b\u0438 \u0432\u044b\u043f\u043e\u043b\u043d\u0438\u0442\u0435 \u0437\u0430\u0434\u0430\u043d\u0438\u044f, \u0447\u0442\u043e\u0431\u044b \u043f\u043e\u043b\u0443\u0447\u0438\u0442\u044c \u0431\u0435\u0441\u043f\u043b\u0430\u0442\u043d\u044b\u0435 \u0432\u0440\u0430\u0449\u0435\u043d\u0438\u044f.","\u00dccretsiz \u00e7evirme i\u00e7in arkada\u015f davet et veya g\u00f6rev tamamla.","Undang teman atau selesaikan tugas untuk putaran gratis."],
+["Complete tasks to earn free spins","Completa tareas para ganar giros gratis","Accomplissez des t\u00e2ches pour gagner des tours gratuits","Conclua tarefas para ganhar giros gr\u00e1tis","\u0412\u044b\u043f\u043e\u043b\u043d\u044f\u0439\u0442\u0435 \u0437\u0430\u0434\u0430\u043d\u0438\u044f \u0438 \u043f\u043e\u043b\u0443\u0447\u0430\u0439\u0442\u0435 \u0432\u0440\u0430\u0449\u0435\u043d\u0438\u044f","\u00dccretsiz \u00e7evirme i\u00e7in g\u00f6rev tamamla","Selesaikan tugas untuk putaran gratis"],
+["completed","completadas","termin\u00e9es","conclu\u00eddas","\u0432\u044b\u043f\u043e\u043b\u043d\u0435\u043d\u043e","tamamland\u0131","selesai"],
+["Contact Support","Contactar soporte","Contacter l'assistance","Falar com o suporte","\u0421\u0432\u044f\u0437\u0430\u0442\u044c\u0441\u044f \u0441 \u043f\u043e\u0434\u0434\u0435\u0440\u0436\u043a\u043e\u0439","Destekle ileti\u015fime ge\u00e7","Hubungi dukungan"],
+["History","Historial","Historique","Hist\u00f3rico","\u0418\u0441\u0442\u043e\u0440\u0438\u044f","Ge\u00e7mi\u015f","Riwayat"],
+["Referrals","Referidos","Parrainages","Indica\u00e7\u00f5es","\u0420\u0435\u0444\u0435\u0440\u0430\u043b\u044b","Referanslar","Referral"],
+["Profile","Perfil","Profil","Perfil","\u041f\u0440\u043e\u0444\u0438\u043b\u044c","Profil","Profil"],
+["Available:","Disponible:","Disponible :","Dispon\u00edvel:","\u0414\u043e\u0441\u0442\u0443\u043f\u043d\u043e:","Kullan\u0131labilir:","Tersedia:"],
+["Network: BNB Smart Chain (BEP20)","Red: BNB Smart Chain (BEP20)","R\u00e9seau : BNB Smart Chain (BEP20)","Rede: BNB Smart Chain (BEP20)","\u0421\u0435\u0442\u044c: BNB Smart Chain (BEP20)","A\u011f: BNB Smart Chain (BEP20)","Jaringan: BNB Smart Chain (BEP20)"],
+["Minimum withdrawal: 0.20000000 USDT","Retiro m\u00ednimo: 0.20000000 USDT","Retrait minimum : 0.20000000 USDT","Saque m\u00ednimo: 0.20000000 USDT","\u041c\u0438\u043d\u0438\u043c\u0430\u043b\u044c\u043d\u044b\u0439 \u0432\u044b\u0432\u043e\u0434: 0.20000000 USDT","Minimum \u00e7ekim: 0.20000000 USDT","Penarikan minimum: 0.20000000 USDT"],
+["Cancel","Cancelar","Annuler","Cancelar","\u041e\u0442\u043c\u0435\u043d\u0430","\u0130ptal","Batal"],
+["Join to start mining","\u00dante para empezar a minar","Rejoignez pour commencer \u00e0 miner","Entre para come\u00e7ar a minerar","\u0412\u0441\u0442\u0443\u043f\u0438\u0442\u0435, \u0447\u0442\u043e\u0431\u044b \u043d\u0430\u0447\u0430\u0442\u044c \u043c\u0430\u0439\u043d\u0438\u043d\u0433","Madencili\u011fe ba\u015flamak i\u00e7in kat\u0131l","Gabung untuk mulai menambang"],
+["Verifying access","Verificando acceso","V\u00e9rification de l'acc\u00e8s","Verificando acesso","\u041f\u0440\u043e\u0432\u0435\u0440\u043a\u0430 \u0434\u043e\u0441\u0442\u0443\u043f\u0430","Eri\u015fim do\u011frulan\u0131yor","Memverifikasi akses"],
+["Join both channels, then tap Continue.","\u00dante a ambos canales y pulsa Continuar.","Rejoignez les deux cha\u00eenes, puis touchez Continuer.","Entre nos dois canais e toque em Continuar.","\u0412\u0441\u0442\u0443\u043f\u0438\u0442\u0435 \u0432 \u043e\u0431\u0430 \u043a\u0430\u043d\u0430\u043b\u0430 \u0438 \u043d\u0430\u0436\u043c\u0438\u0442\u0435 \u00ab\u041f\u0440\u043e\u0434\u043e\u043b\u0436\u0438\u0442\u044c\u00bb.","\u0130ki kanala kat\u0131l, sonra Devam'a dokun.","Gabung kedua kanal, lalu ketuk Lanjutkan."],
+["Checking your Telegram channels...","Comprobando tus canales de Telegram...","V\u00e9rification de vos cha\u00eenes Telegram...","Verificando seus canais do Telegram...","\u041f\u0440\u043e\u0432\u0435\u0440\u044f\u0435\u043c \u0432\u0430\u0448\u0438 \u043a\u0430\u043d\u0430\u043b\u044b Telegram...","Telegram kanallar\u0131n\u0131z kontrol ediliyor...","Memeriksa kanal Telegram Anda..."],
+["Official Channel","Canal oficial","Cha\u00eene officielle","Canal oficial","\u041e\u0444\u0438\u0446\u0438\u0430\u043b\u044c\u043d\u044b\u0439 \u043a\u0430\u043d\u0430\u043b","Resmi kanal","Kanal resmi"],
+["News and updates","Noticias y novedades","Actualit\u00e9s et nouveaut\u00e9s","Novidades e atualiza\u00e7\u00f5es","\u041d\u043e\u0432\u043e\u0441\u0442\u0438 \u0438 \u043e\u0431\u043d\u043e\u0432\u043b\u0435\u043d\u0438\u044f","Haberler ve g\u00fcncellemeler","Berita dan pembaruan"],
+["Join","Unirse","Rejoindre","Entrar","\u0412\u0441\u0442\u0443\u043f\u0438\u0442\u044c","Kat\u0131l","Gabung"],
+["Live PayOut","Pagos en vivo","Paiements en direct","Pagamentos ao vivo","\u0412\u044b\u043f\u043b\u0430\u0442\u044b","Canl\u0131 \u00f6demeler","Pembayaran langsung"],
+["Payout updates","Novedades de pagos","Actualit\u00e9s des paiements","Atualiza\u00e7\u00f5es de pagamentos","\u041d\u043e\u0432\u043e\u0441\u0442\u0438 \u0432\u044b\u043f\u043b\u0430\u0442","\u00d6deme g\u00fcncellemeleri","Pembaruan pembayaran"],
+["Continue","Continuar","Continuer","Continuar","\u041f\u0440\u043e\u0434\u043e\u043b\u0436\u0438\u0442\u044c","Devam","Lanjutkan"],
+["Light","Claro","Clair","Claro","\u0421\u0432\u0435\u0442\u043b\u0430\u044f","A\u00e7\u0131k","Terang"],
+["Dark","Oscuro","Sombre","Escuro","\u0422\u0451\u043c\u043d\u0430\u044f","Koyu","Gelap"],
+["Amount (USDT)","Monto (USDT)","Montant (USDT)","Valor (USDT)","\u0421\u0443\u043c\u043c\u0430 (USDT)","Tutar (USDT)","Jumlah (USDT)"],
+["BEP20 wallet address (0x...)","Direcci\u00f3n de billetera BEP20 (0x...)","Adresse du portefeuille BEP20 (0x...)","Endere\u00e7o da carteira BEP20 (0x...)","\u0410\u0434\u0440\u0435\u0441 \u043a\u043e\u0448\u0435\u043b\u044c\u043a\u0430 BEP20 (0x...)","BEP20 c\u00fczdan adresi (0x...)","Alamat dompet BEP20 (0x...)"],
+["Claimed to main balance","Reclamado al saldo principal","Transf\u00e9r\u00e9 sur le solde principal","Enviado ao saldo principal","\u041f\u0435\u0440\u0435\u0432\u0435\u0434\u0435\u043d\u043e \u043d\u0430 \u043e\u0441\u043d\u043e\u0432\u043d\u043e\u0439 \u0431\u0430\u043b\u0430\u043d\u0441","Ana bakiyeye aktar\u0131ld\u0131","Dipindahkan ke saldo utama"],
+["Nothing to claim yet","A\u00fan no hay nada que reclamar","Rien \u00e0 r\u00e9clamer pour l'instant","Nada para resgatar ainda","\u041f\u043e\u043a\u0430 \u043d\u0435\u0447\u0435\u0433\u043e \u0437\u0430\u0431\u0438\u0440\u0430\u0442\u044c","Hen\u00fcz al\u0131nacak bir \u015fey yok","Belum ada yang bisa diklaim"],
+["Link copied","Enlace copiado","Lien copi\u00e9","Link copiado","\u0421\u0441\u044b\u043b\u043a\u0430 \u0441\u043a\u043e\u043f\u0438\u0440\u043e\u0432\u0430\u043d\u0430","Ba\u011flant\u0131 kopyaland\u0131","Tautan disalin"],
+["Insufficient balance","Saldo insuficiente","Solde insuffisant","Saldo insuficiente","\u041d\u0435\u0434\u043e\u0441\u0442\u0430\u0442\u043e\u0447\u043d\u043e \u0441\u0440\u0435\u0434\u0441\u0442\u0432","Yetersiz bakiye","Saldo tidak cukup"],
+["Minimum withdrawal is 0.20000000 USDT","El retiro m\u00ednimo es 0.20000000 USDT","Le retrait minimum est de 0.20000000 USDT","O saque m\u00ednimo \u00e9 0.20000000 USDT","\u041c\u0438\u043d\u0438\u043c\u0430\u043b\u044c\u043d\u044b\u0439 \u0432\u044b\u0432\u043e\u0434: 0.20000000 USDT","Minimum \u00e7ekim 0.20000000 USDT","Penarikan minimum 0.20000000 USDT"],
+["Withdrawal request submitted","Solicitud de retiro enviada","Demande de retrait envoy\u00e9e","Pedido de saque enviado","\u0417\u0430\u044f\u0432\u043a\u0430 \u043d\u0430 \u0432\u044b\u0432\u043e\u0434 \u043e\u0442\u043f\u0440\u0430\u0432\u043b\u0435\u043d\u0430","\u00c7ekim talebi g\u00f6nderildi","Permintaan penarikan dikirim"],
+["No spins left. Complete tasks or invite friends.","No quedan giros. Completa tareas o invita amigos.","Plus de tours. Accomplissez des t\u00e2ches ou invitez des amis.","Sem giros. Conclua tarefas ou convide amigos.","\u0412\u0440\u0430\u0449\u0435\u043d\u0438\u0439 \u043d\u0435\u0442. \u0412\u044b\u043f\u043e\u043b\u043d\u044f\u0439\u0442\u0435 \u0437\u0430\u0434\u0430\u043d\u0438\u044f \u0438\u043b\u0438 \u043f\u0440\u0438\u0433\u043b\u0430\u0448\u0430\u0439\u0442\u0435 \u0434\u0440\u0443\u0437\u0435\u0439.","\u00c7evirme kalmad\u0131. G\u00f6rev tamamla veya arkada\u015f davet et.","Putaran habis. Selesaikan tugas atau undang teman."],
+["Empty box. Try again","Caja vac\u00eda. Int\u00e9ntalo de nuevo","Coffret vide. R\u00e9essayez","Caixa vazia. Tente de novo","\u041f\u0443\u0441\u0442\u0430\u044f \u043a\u043e\u0440\u043e\u0431\u043a\u0430. \u041f\u043e\u043f\u0440\u043e\u0431\u0443\u0439\u0442\u0435 \u0435\u0449\u0451","Bo\u015f kutu. Tekrar dene","Kotak kosong. Coba lagi"],
+["Coming soon","Pr\u00f3ximamente","Bient\u00f4t disponible","Em breve","\u0421\u043a\u043e\u0440\u043e","\u00c7ok yak\u0131nda","Segera hadir"]
+];
+var idx={};D.forEach(function(r){idx[r[0]]=r});
+var cur="en",theme="dark";
+window.T=function(m){var r=idx[m];return(r&&cur!=="en")?r[L.indexOf(cur)]:m};
+function walk(){
+  var w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT),n;
+  while((n=w.nextNode())){
+    var pn=n.parentNode.nodeName;if(pn==="SCRIPT"||pn==="STYLE")continue;
+    if(n.__o===undefined){var t=n.nodeValue.trim();if(!idx[t])continue;n.__o=n.nodeValue;n.__k=t}
+    var nv=n.__o.replace(n.__k,window.T(n.__k));
+    if(n.nodeValue!==nv)n.nodeValue=nv;
+  }
+  document.querySelectorAll("input[placeholder]").forEach(function(i){
+    if(i.__p===undefined){if(!idx[i.placeholder])return;i.__p=i.placeholder}
+    var v=window.T(i.__p);if(i.placeholder!==v)i.placeholder=v;
+  });
+}
+var mo=new MutationObserver(function(){walk()});
+mo.observe(document.body,{childList:true,subtree:true,characterData:true});
+function setTheme(t){
+  theme=t;document.documentElement.classList.toggle("light",t==="light");
+  try{localStorage.setItem("tr_theme",t)}catch(e){}
+  $("themelbl").textContent=(t==="light"?"\u2600\uFE0F ":"\uD83C\uDF19 ")+window.T(t==="light"?"Light":"Dark");
+  try{if(tg){tg.setHeaderColor(t==="light"?"#f1faf7":"#050807");tg.setBackgroundColor(t==="light"?"#f1faf7":"#050807")}}catch(e){}
+}
+function setLang(c){
+  cur=c;try{localStorage.setItem("tr_lang",c)}catch(e){}
+  document.documentElement.lang=c;$("langlbl").textContent=NAMES[c];
+  walk();setTheme(theme);
+}
+var lm=$("lm"),ll=$("ll");
+L.forEach(function(c){
+  var b=document.createElement("button");b.className="li";b.style.marginBottom="8px";b.textContent=NAMES[c];
+  b.addEventListener("click",function(){setLang(c);lm.classList.remove("on")});ll.appendChild(b);
+});
+document.querySelector('[data-t="Language"]').addEventListener("click",function(){lm.classList.add("on")});
+lm.addEventListener("click",function(e){if(e.target===lm)lm.classList.remove("on")});
+document.querySelector('[data-t="Theme"]').addEventListener("click",function(){setTheme(theme==="light"?"dark":"light")});
+var sl=null,st=null;
+try{sl=localStorage.getItem("tr_lang");st=localStorage.getItem("tr_theme")}catch(e){}
+var tl=tg&&tg.initDataUnsafe&&tg.initDataUnsafe.user&&tg.initDataUnsafe.user.language_code;
+if(!sl&&tl&&L.indexOf(tl.slice(0,2))>-1)sl=tl.slice(0,2);
+theme=st==="light"?"light":"dark";
+setLang(L.indexOf(sl)>-1?sl:"en");
+})();
+</script>
+</body>
+</html>
