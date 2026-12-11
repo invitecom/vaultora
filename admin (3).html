@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vaultora Admin</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+body{margin:0;font-family:system-ui,sans-serif;background:#050807;color:#e8fff7;padding:14px 14px 60px}
+h1{font-size:22px;margin:6px 0}h2{font-size:17px;color:#6ff5cf;margin:24px 0 8px}
+.box{background:#0d1714;border:1px solid #10d9a033;border-radius:16px;padding:12px;margin-bottom:10px}
+input,textarea{width:100%;box-sizing:border-box;background:#08110e;border:1px solid #10d9a033;color:#e8fff7;border-radius:10px;padding:10px;margin:4px 0;font:inherit}
+button{border:0;border-radius:10px;padding:10px 14px;font-weight:700;background:linear-gradient(135deg,#6ff5cf,#10d9a0);color:#032017;cursor:pointer;font:inherit;font-weight:700}
+button.no{background:#3a1d1d;color:#ffb4b4}
+small{color:#8aa89e;word-break:break-all}.row{display:flex;gap:8px;margin-top:8px}
+#msg{color:#6ff5cf;min-height:20px}
+</style>
+</head>
+<body>
+<h1>Vaultora Admin</h1>
+<div id="msg"></div>
+
+<h2>Pending withdrawals</h2>
+<div id="wd"><small>Loading...</small></div>
+
+<h2>Naira rate</h2>
+<div class="box">
+  <input id="r_val" type="number" step="0.01" min="0" placeholder="Naira per 1 USDT (e.g. 1500)">
+  <div class="row"><button id="r_go">Save rate</button></div>
+  <small id="r_cur">Current rate: loading...</small>
+</div>
+
+<h2>Add money to balances</h2>
+<div class="box">
+  <input id="c_amt" type="number" step="0.01" min="0" placeholder="Amount in USDT (max 10)">
+  <input id="c_note" placeholder="Note users will see (e.g. Welcome bonus)">
+  <input id="c_uid" placeholder="Telegram ID (leave empty for EVERYONE)">
+  <div class="row"><button id="c_go">Add money</button></div>
+  <small>Everyone sees it in History as Bonus. You pay it out of your own funds.</small>
+</div>
+
+<h2>Current tasks</h2>
+<div id="tl"><small>Loading...</small></div>
+
+<h2>Add a task</h2>
+<div class="box">
+  <input id="t_title" placeholder="Title (e.g. Join our channel)">
+  <input id="t_desc" placeholder="Short description">
+  <input id="t_url" placeholder="Link to open (https://t.me/...)">
+  <input id="t_chat" placeholder="@channel to verify (optional, bot must be admin there)">
+  <input id="t_rw" type="number" min="1" value="1" placeholder="Reward spins">
+  <div class="row"><button id="t_add">Add task</button></div>
+</div>
+
+<h2>Send message to all users (in the bot)</h2>
+<div class="box">
+  <textarea id="a_msg" rows="4" placeholder="Write the message to send in the bot chat"></textarea>
+  <input id="a_img" type="file" accept="image/*">
+  <div class="row"><button id="a_go">Send to everyone</button></div>
+</div>
+
+<script>
+// 1) Put your Supabase project ref here:
+var API = 'https://onozoumfpcvujatoqixe.supabase.co/functions/v1/api';
+var tg = window.Telegram.WebApp; tg.ready();
+var msg = document.getElementById('msg');
+function say(t){ msg.textContent = t; }
+function call(action, data){
+  return fetch(API, {method:'POST', headers:{'Content-Type':'application/json'},
+    body: JSON.stringify(Object.assign({initData: tg.initData, action: action}, data||{}))
+  }).then(function(r){ return r.json(); });
+}
+function loadW(){
+  call('admin_list').then(function(r){
+    var el = document.getElementById('wd'); el.textContent = '';
+    if(r.error){ el.textContent = 'Access denied'; return; }
+    document.getElementById('r_cur').textContent = 'Current rate: ' + (r.rate ? ('NGN ' + r.rate + ' per 1 USDT') : 'not set (Naira withdrawals are off)');
+    if(!r.withdrawals.length){ el.textContent = 'No pending withdrawals'; return; }
+    r.withdrawals.forEach(function(w){
+      var b = document.createElement('div'); b.className = 'box';
+      var t = document.createElement('div');
+      var a = document.createElement('small');
+      if(w.method === 'bank'){
+        t.textContent = '#' + w.id + '  NGN ' + w.ngn_amount + '  (' + w.amount + ' USDT @ ' + w.rate + ')';
+        a.textContent = w.bank + ' | ' + w.account_name + ' | ' + w.account_number + '  user ' + w.user_id;
+      } else {
+        t.textContent = '#' + w.id + '  ' + w.amount + ' USDT (BEP20)';
+        a.textContent = w.address + '  user ' + w.user_id;
+      }
+      var row = document.createElement('div'); row.className = 'row';
+      var ok = document.createElement('button'); ok.textContent = 'Mark paid';
+      var no = document.createElement('button'); no.textContent = 'Reject + refund'; no.className = 'no';
+      ok.onclick = function(){ if(confirm('Only mark paid after you have sent the funds. Continue?')) call('admin_decide',{id:w.id,approve:true}).then(function(){ say('Marked paid'); loadW(); }); };
+      no.onclick = function(){ call('admin_decide',{id:w.id,approve:false}).then(function(){ say('Rejected and refunded'); loadW(); }); };
+      row.appendChild(ok); row.appendChild(no);
+      b.appendChild(t); b.appendChild(a); b.appendChild(row); el.appendChild(b);
+    });
+  });
+}
+document.getElementById('t_add').onclick = function(){
+  var title = document.getElementById('t_title').value.trim();
+  if(!title){ say('Enter a title'); return; }
+  call('admin_task_add', {
+    title: title, description: document.getElementById('t_desc').value,
+    url: document.getElementById('t_url').value, chat: document.getElementById('t_chat').value,
+    reward_spins: document.getElementById('t_rw').value
+  }).then(function(r){ say(r.error ? r.error : 'Task added'); loadT(); });
+};
+function broadcast(m,url){
+  var sent=0,failed=0;
+  function step(off){
+    call('admin_broadcast',{message:m,image_url:url,offset:off}).then(function(r){
+      if(r.error){ say(r.error); return; }
+      sent+=r.sent; failed+=r.failed;
+      if(r.next!==null && r.next!==undefined){ say('Sending... sent '+sent+', failed '+failed); step(r.next); }
+      else say('Done. Sent '+sent+', could not reach '+failed+' (they have not started the bot).');
+    }).catch(function(){ say('Connection problem. Sent so far: '+sent); });
+  }
+  say('Sending...'); step(0);
+}
+document.getElementById('a_go').onclick = function(){
+  var m = document.getElementById('a_msg').value.trim();
+  if(!m){ say('Write a message'); return; }
+  if(!confirm('Send this to ALL users in the bot?')) return;
+  var f = document.getElementById('a_img').files[0];
+  function send(url){ broadcast(m,url); }
+  if(!f){ send(null); return; }
+  var rd = new FileReader();
+  rd.onload = function(){
+    call('admin_upload',{name:f.name,type:f.type,data:String(rd.result).split(',')[1]}).then(function(r){
+      if(r.error){ say(r.error); return; } send(r.url);
+    });
+  };
+  rd.readAsDataURL(f);
+};
+function loadT(){
+  call('admin_task_list').then(function(r){
+    var el = document.getElementById('tl'); el.textContent = '';
+    if(r.error){ el.textContent = 'Access denied'; return; }
+    if(!r.tasks.length){ el.textContent = 'No tasks yet'; return; }
+    r.tasks.forEach(function(t){
+      var b = document.createElement('div'); b.className = 'box';
+      var n = document.createElement('div'); n.textContent = '#' + t.id + '  ' + t.title;
+      var s = document.createElement('small'); s.textContent = '+' + t.reward_spins + ' spin(s)';
+      var row = document.createElement('div'); row.className = 'row';
+      var del = document.createElement('button'); del.textContent = 'Delete'; del.className = 'no';
+      del.onclick = function(){
+        if(!confirm('Delete this task for everyone?')) return;
+        call('admin_task_delete',{id:t.id}).then(function(x){ say(x.error ? x.error : 'Task deleted'); loadT(); });
+      };
+      row.appendChild(del); b.appendChild(n); b.appendChild(s); b.appendChild(row); el.appendChild(b);
+    });
+  });
+}
+document.getElementById('c_go').onclick = function(){
+  var amt = parseFloat(document.getElementById('c_amt').value);
+  var uid = document.getElementById('c_uid').value.trim();
+  var note = document.getElementById('c_note').value.trim() || 'Admin bonus';
+  if(!(amt > 0)){ say('Enter an amount'); return; }
+  var who = uid ? ('user ' + uid) : 'EVERY user';
+  if(!confirm('Add ' + amt + ' USDT to ' + who + '? This cannot be undone.')) return;
+  call('admin_credit', {amount: amt, note: note, user_id: uid}).then(function(r){
+    if(r.error){ say(r.error); return; }
+    say('Added ' + amt + ' USDT to ' + r.users + ' user(s)');
+    document.getElementById('c_amt').value = '';
+  });
+};
+document.getElementById('r_go').onclick = function(){
+  var v = parseFloat(document.getElementById('r_val').value);
+  if(!(v > 0)){ say('Enter the rate'); return; }
+  call('admin_set_rate',{rate:v}).then(function(r){ say(r.error ? r.error : 'Rate saved'); loadW(); });
+};
+loadW();
+loadT();
+</script>
+</body>
+</html>
